@@ -1,137 +1,126 @@
 # SecScan
 
-A self-hosted penetration-testing workbench: projects, a consent gate for what
-may be tested, real automated checks, a manual checklist for everything else,
-triage, HTML reports and an append-only audit log.
+A self-hosted web security scanner. Give it a target you are authorized to test,
+watch the checks run live, and get a report with evidence and fixes.
 
-It runs as one Next.js process with a local SQLite file. No external service,
-and nothing about your targets leaves the machine.
+![A scan in progress](docs/scan.png)
+
+- **Real checks.** 20 built-in, non-destructive checks, plus nuclei, nmap and
+  testssl.sh when they are installed.
+- **Authorized targets only.** Every scan needs an approved scope.
+- **Honest results.** Anything not tested is listed as not tested, never as passed.
+- **Private.** One Node.js process and one SQLite file. No cloud service.
+
+> Only scan systems you own or have written permission to test.
 
 ## Quick start
 
-Requires Node.js 22.18 or newer (it uses the built-in `node:sqlite` and runs
-TypeScript scripts directly).
+You need Node.js 22.18 or newer.
 
 ```bash
 npm install
 npm run build
-npm run user:create -- --admin alice     # prompts for a password (12+ characters)
-npm start                                # http://127.0.0.1:3000
+npm run user:create -- --admin alice   # asks for a password (12+ characters)
+npm start                              # http://127.0.0.1:3000
 ```
 
-`npm run dev` starts the development server instead. Both bind to 127.0.0.1;
-put the app behind an HTTPS reverse proxy if others need to reach it.
+Working alone? Copy `.env.example` to `.env` and set
+`SECSCAN_ALLOW_SELF_APPROVAL=1`, so you can approve your own scopes.
 
-Optional external scanners are used automatically when found on the server's
-`PATH`: [nuclei](https://github.com/projectdiscovery/nuclei),
-[nmap](https://nmap.org) and [testssl.sh](https://testssl.sh). The dashboard
-shows which ones were found.
+### Test accounts
 
-## Workflow
+To try the app with ready-made users, seed a separate demo database:
 
-1. A **tester** creates a project and requests a **scope**: a host, a
-   `*.domain` wildcard (subdomains only), an IP or a CIDR range, with a date
-   window, an authorization reference (contract or letter number), and whether
-   active testing is allowed.
-2. An **admin** approves it. By default the approver must be a different person
-   from the requester.
-3. The tester starts a scan of a URL inside an approved, in-window scope and
-   picks a profile:
-   - **Recon**: reads the site the way a browser would.
-   - **Baseline**: adds non-destructive probing, plus nuclei (safe tags), nmap
-     (top 100 ports) and testssl.sh.
-   - **Active**: adds nuclei vulnerability templates (DoS excluded) and nmap top
-     1000. Only allowed when the scope permits active testing.
-4. Results come in as the scan runs. Findings can be marked false positive (with
-   a reason). Scenarios the scan did not cover form a manual checklist on the
-   scan page, where testers record what they tested by hand.
-5. The report (view or download) lists findings, evidence, remediation, false
-   positives, checks that could not run, and what still needs manual testing.
+```bash
+npm run seed:demo                        # prints the password
+SECSCAN_DB=./data/demo.db npm start
+```
 
-## Built-in checks
+This creates `admin`, `tester` and `viewer`, all with one random password. Your
+real database is not touched. To start over, delete `data/demo.db*`.
 
-| Scenario | Check | Profiles |
-| --- | --- | --- |
-| SCN-005 | Security headers (CSP, HSTS, clickjacking, nosniff, Referrer-Policy) | all |
-| SCN-004 | Cookie flags (Secure, HttpOnly, SameSite) | all |
-| SCN-006 / SCN-087 | Version disclosure, technology fingerprint | all |
-| SCN-014 | robots.txt | all |
-| SCN-050 | Certificate trust and expiry, legacy TLS, HTTP→HTTPS redirect | all |
-| SCN-102 | CORS origin reflection (arbitrary and `null`, with credentials) | all |
-| SCN-068 | Caching of responses that set cookies | all |
-| SCN-038 | Readable cookie contents (JWT `alg:none`, claims, serialized data) | all |
-| SCN-051 / SCN-052 | Secrets in same-site JavaScript and in the page (stored redacted) | all |
-| SCN-007 | Known-vulnerable jQuery, jQuery UI, AngularJS, Bootstrap, Lodash, Moment | all |
-| SCN-103 | nginx, Apache and PHP versions with known CVEs, end-of-life PHP (from banners, so tentative) | all |
-| SCN-002 | Directory listing | baseline, active |
-| SCN-003 | Exposed files: `.git`, `.env`, backups, SQL dumps, keys, actuator, … | baseline, active |
-| SCN-064 | Admin panels and login pages | baseline, active |
-| SCN-015 | Risky HTTP methods, TRACE | baseline, active |
-| SCN-058 | Open redirect | baseline, active |
-| SCN-095 / SCN-010 | Stack traces and database errors (flags possible SQL injection) | baseline, active |
-| SCN-104 | Debug or development mode in production (Werkzeug, Django, Laravel Ignition, Symfony, Next.js, webpack, Vite) | baseline, active |
-| SCN-016 / SCN-017 / SCN-050 | nuclei / nmap / testssl.sh, when installed | baseline, active |
+## Your first scan
 
-A check whose requests all fail reports "could not test", never "pass".
+1. **Create a project** in *Projects & scopes*.
+2. **Request a scope:** the host or IP, a date window, and an authorization
+   reference such as a contract number.
+3. **Approve it** as an admin. By default this must be a different person.
+4. **Press Scan**, enter the URL and choose a profile.
+5. **Review the results.** Mark false positives, record manual tests, and open
+   or download the report.
 
-## Security model
+| Profile | What it does |
+| --- | --- |
+| Recon | Reads the site like a browser would. No probing. |
+| Baseline | Adds safe probing for exposed files, admin pages, redirects and errors. |
+| Active | Adds nuclei vulnerability templates and more ports. The scope must allow it. |
 
-- **Authentication**: scrypt password hashes, random session tokens stored only
-  as SHA-256 hashes, `HttpOnly` + `SameSite=Strict` cookies (`Secure` in
-  production), 12-hour sessions, lockout after 5 failed logins.
-- **Authorization**: roles `viewer` < `tester` < `admin`, checked inside every
-  page, route and server action, not only in layouts. Next.js rejects
-  cross-origin server-action requests.
-- **Consent gate**: checked when a scan is requested, again when it starts,
-  before every check, and for every request (redirects outside the scope are
-  not followed). Revoking a scope stops its running scans.
-- **SSRF protection**: each host is resolved once, every address is checked,
-  and connections are pinned to the checked address, so DNS rebinding cannot
-  redirect the scanner. Link-local addresses (including 169.254.169.254 cloud
-  metadata) and reserved ranges are always blocked. Loopback and private ranges
-  are blocked unless `SECSCAN_ALLOW_PRIVATE_TARGETS=1`.
-- **Traffic limits**: built-in checks send at most 5 requests per second and
-  500 per scan. External tools are rate limited, time boxed, spawned without a
-  shell, and given the validated IP where they support it. nuclei runs with
-  `-ni`, so no data goes to interactsh servers.
-- **Data handling**: secrets found during scans are stored redacted. Reports are
-  served with a CSP that blocks all scripts. The audit log is append-only (the
-  database rejects updates and deletes on it).
-- **App hardening**: CSP, `X-Frame-Options: DENY`, `nosniff`,
-  `Referrer-Policy: no-referrer`, no `X-Powered-By` header.
+| Role | Can do |
+| --- | --- |
+| Viewer | Read everything except user management |
+| Tester | Create projects, request scopes, run scans, triage results |
+| Admin | Everything, including approving scopes and managing users |
 
-## Configuration
+## What it checks
 
-See `.env.example`. All settings are optional:
+| Area | Checks |
+| --- | --- |
+| Configuration | Security headers, cookie flags, TLS and HTTPS, CORS, caching |
+| Software | Version disclosure, technologies, known CVEs in nginx, Apache and PHP, outdated JavaScript libraries |
+| Exposed content | `.git`, `.env`, backups, keys, directory listings, admin pages, robots.txt |
+| Secrets | API keys and tokens in pages and scripts, readable cookie contents |
+| Behaviour | Open redirects, risky HTTP methods, error leaks, signs of SQL injection, debug mode in production |
+
+The *Scenario catalog* page shows the full list and which items are automatic.
+The rest appear as a manual checklist on every scan.
+
+## Settings
+
+All optional. See `.env.example`.
 
 | Variable | Effect |
 | --- | --- |
-| `SECSCAN_DB` | SQLite file path (default `./data/secscan.db`) |
-| `SECSCAN_ALLOW_PRIVATE_TARGETS=1` | Allow loopback and private targets, for internal engagements |
-| `SECSCAN_ALLOW_SELF_APPROVAL=1` | Let an admin approve their own scope requests (solo operators) |
-| `SECSCAN_INSECURE_COOKIES=1` | Drop the `Secure` cookie flag, for plain-HTTP access on a LAN |
+| `SECSCAN_DB` | Database file (default `./data/secscan.db`) |
+| `SECSCAN_ALLOW_SELF_APPROVAL=1` | Admins may approve their own scopes |
+| `SECSCAN_ALLOW_PRIVATE_TARGETS=1` | Allow localhost and private network targets |
+| `SECSCAN_INSECURE_COOKIES=1` | Allow sign-in over plain HTTP on a LAN |
 
-Users: `npm run user:create -- --admin|--tester|--viewer <name>`, and
-`npm run user:create -- --reset <name>` to reset a password. Admins can also add
-and disable users in the UI.
+To reset a password: `npm run user:create -- --reset <name>`
+
+The app listens on 127.0.0.1 only. To share it, put it behind an HTTPS reverse
+proxy. To back it up, stop the app and copy the `data/` folder.
+
+## How it stays safe
+
+- **Scope is enforced throughout:** when a scan is requested, when it starts,
+  between checks and on every built-in request. Revoking a scope stops its scans.
+- **No unwanted targets:** addresses are checked and pinned before connecting.
+  Cloud metadata addresses are always blocked.
+- **Gentle traffic:** built-in checks send at most 5 requests per second and 500
+  per scan.
+- **Careful storage:** passwords are hashed with scrypt, secrets found by the
+  built-in checks are stored redacted, and the audit log cannot be edited or
+  deleted through the database.
 
 ## Limits
 
-- Automated checks cover the unauthenticated surface reachable from the target
-  URL. Authenticated testing, business logic, IDOR, most injection classes,
-  rate-limit bypasses and the financial scenarios are manual checklist items.
-- nuclei, nmap and testssl.sh resolve hostnames themselves. nmap and testssl.sh
-  are given the validated IP, but nuclei is not, so DNS rebinding is only fully
-  prevented for the built-in checks.
-- Scans run inside the web server process (two at a time). A restart marks
-  running scans as failed.
+- Automatic checks only see what is reachable without signing in. Business logic,
+  access control and most injection testing are manual.
+- CVE matches come from version banners, so confirm them before reporting.
+- nuclei resolves hostnames itself, so DNS pinning does not cover it.
+- Restarting the app stops running scans and marks them as failed.
 
 ## Development
 
 ```bash
-npm test          # unit tests and end-to-end scans against local servers
+npm run dev         # development server
+npm test            # unit tests and scans of local test servers
 npm run typecheck
 ```
 
-`lib/` imports only Node built-ins and relative `.ts` files, so its tests and
-the user CLI run directly under Node without a build step.
+| Path | Contents |
+| --- | --- |
+| `app/`, `components/` | Pages and UI |
+| `lib/scanner/` | Scan engine, checks and external tools |
+| `lib/scenarios.ts` | Scenario catalog |
+| `lib/actions.ts` | Every change a user can make, with its permission check |
