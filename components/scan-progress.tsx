@@ -60,7 +60,7 @@ export function ScanProgress({ scan, results, canStop }: { scan: Scan; results: 
               const n = found(own);
               return (
                 <li key={p.name} className={cn('phase', state === 'now' && 'is-now')}>
-                  <Icon3D tone={state === 'now' ? 'pink' : n ? 'high' : state === 'done' ? 'pass' : 'info'}><ScenarioIcon code={p.icon} /></Icon3D>
+                  <Icon3D tone={state === 'now' ? 'violet' : n ? 'high' : state === 'done' ? 'pass' : 'info'}><ScenarioIcon code={p.icon} /></Icon3D>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">{p.name}</span>
                     <span className="block text-xs text-muted-foreground">{done} of {own.length} checks{n ? ` · ${n} found` : ''}</span>

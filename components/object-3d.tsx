@@ -9,37 +9,37 @@ type Solid = { shape: string; colors: [string, string, string]; side: [string, s
 const SOLIDS = {
   shield: {
     shape: 'M120 20c22 19 50 28 78 29 5 0 8 4 8 8v58c0 52-34 84-82 101-3 1-5 1-8 0-48-17-82-49-82-101V57c0-4 3-8 8-8 28-1 56-10 78-29z',
-    colors: ['#ffc4ee', '#ee4fb8', '#7126d9'], side: ['#a82a94', '#32106f'],
+    colors: ['#eabedd', '#c268a4', '#714ca4'], side: ['#814478', '#352453'],
     glyph: <path d="M84 118l26 27 50-56" />,
   },
   folder: {
     shape: 'M46 42h46c7 0 12 3 16 8l10 13h76c12 0 20 8 20 20v98c0 12-8 20-20 20H46c-12 0-20-8-20-20V62c0-12 8-20 20-20z',
-    colors: ['#c5e2ff', '#4c8dfa', '#3a35c9'], side: ['#2c50b8', '#141d66'],
+    colors: ['#bed4eb', '#678dcb', '#56539c'], side: ['#495b8d', '#252a4d'],
     glyph: <><circle cx="120" cy="132" r="33" /><path d="M120 88v18M120 158v18M76 132h18M146 132h18" /></>,
   },
   lens: {
     shape: 'M108 23q12-7 24 0l66 38q12 7 12 21v76q0 14-12 21l-66 38q-12 7-24 0l-66-38q-12-7-12-21V82q0-14 12-21z',
-    colors: ['#ffd0de', '#f43f8e', '#8c1d8f'], side: ['#a51d68', '#420b48'],
+    colors: ['#edc6d2', '#c45d8a', '#6b356d'], side: ['#7c3a5f', '#331836'],
     glyph: <><circle cx="110" cy="110" r="34" /><path d="M136 136l28 28" /></>,
   },
   board: {
     shape: 'M66 34h24c4-12 15-18 30-18s26 6 30 18h24c14 0 22 8 22 22v140c0 14-8 22-22 22H66c-14 0-22-8-22-22V56c0-14 8-22 22-22z',
-    colors: ['#c2fff0', '#22c0b4', '#175f96'], side: ['#12807e', '#0a3350'],
+    colors: ['#bceadf', '#44918b', '#325570'], side: ['#2a605f', '#192d3b'],
     glyph: <><path d="M78 96l11 11 19-22M128 97h36" /><path d="M78 154l11 11 19-22M128 155h36" /></>,
   },
   ledger: {
     shape: 'M64 22h78q8 0 14 6l38 38q6 6 6 14v116q0 20-20 20H64q-20 0-20-20V42q0-20 20-20z',
-    colors: ['#ffe5b0', '#f58a2c', '#a6321c'], side: ['#ad4d14', '#4a1608'],
+    colors: ['#e6d4af', '#c0844f', '#7d4439'], side: ['#805135', '#371d16'],
     glyph: <><circle cx="122" cy="124" r="42" /><path d="M122 98v27l18 12" /></>,
   },
   people: {
     shape: 'M120 24c56 0 92 38 92 94s-36 94-92 94-92-38-92-94 36-94 92-94z',
-    colors: ['#d8ffd0', '#3fbf72', '#136a62'], side: ['#1d7f50', '#0a3a33'],
+    colors: ['#cdedc6', '#589771', '#25504c'], side: ['#31614a', '#142c28'],
     glyph: <><circle cx="120" cy="92" r="24" /><path d="M76 166c4-26 20-38 44-38s40 12 44 38" /></>,
   },
   lock: {
     shape: 'M74 96V76c0-30 18-50 46-50s46 20 46 50v20h10c14 0 22 8 22 22v76c0 14-8 22-22 22H64c-14 0-22-8-22-22v-76c0-14 8-22 22-22z',
-    colors: ['#dcd2ff', '#7c6cf5', '#4528ad'], side: ['#4a38b4', '#1f1160'],
+    colors: ['#d0c8ee', '#877dce', '#524485'], side: ['#59518d', '#292248'],
     glyph: <><circle cx="120" cy="144" r="12" /><path d="M120 158v24" /></>,
   },
 } satisfies Record<string, Solid>;

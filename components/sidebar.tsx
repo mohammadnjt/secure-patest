@@ -12,11 +12,11 @@ import { Icon3D } from './icon-3d';
 import { Object3D } from './object-3d';
 
 const NAV = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard, tone: 'pink' },
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard, tone: 'violet' },
   { href: '/projects', label: 'Projects & scopes', icon: FolderKanban, tone: 'blue' },
-  { href: '/scans', label: 'Scans', icon: ScanLine, tone: 'critical' },
+  { href: '/scans', label: 'Scans', icon: ScanLine, tone: 'pink' },
   { href: '/scenarios', label: 'Scenario catalog', icon: ListChecks, tone: 'teal' },
-  { href: '/audit', label: 'Audit log', icon: ScrollText, tone: 'high' },
+  { href: '/audit', label: 'Audit log', icon: ScrollText, tone: 'error' },
 ];
 
 export function Sidebar({ user }: { user: User }) {

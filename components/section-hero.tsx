@@ -10,11 +10,11 @@ import { ObjectStage, type ObjectName } from './object-3d';
 type Section = { object: ObjectName; tone: string; title: string; text: string; features: Array<[LucideIcon, string]>; scan?: boolean };
 
 const SECTIONS: Record<string, Section> = {
-  '/': { object: 'shield', tone: 'pink', title: 'Security Overview', text: 'See where your targets stand and what needs fixing first.', features: [[ScanSearch, 'Real, non-destructive checks'], [ShieldCheck, 'Only authorized targets'], [FileCheck2, 'Reports with evidence']], scan: true },
+  '/': { object: 'shield', tone: 'violet', title: 'Security Overview', text: 'See where your targets stand and what needs fixing first.', features: [[ScanSearch, 'Real, non-destructive checks'], [ShieldCheck, 'Only authorized targets'], [FileCheck2, 'Reports with evidence']], scan: true },
   '/projects': { object: 'folder', tone: 'blue', title: 'Projects & Scopes', text: 'One project per client. Scopes say what may be tested, when, and under which authorization.', features: [[Target, 'Exact targets'], [CalendarClock, 'Date windows'], [FileCheck2, 'Authorization on record']] },
-  '/scans': { object: 'lens', tone: 'critical', title: 'Scans', text: 'Look for exposed files, weak configuration and known vulnerabilities.', features: [[Fingerprint, 'Recon'], [ScanSearch, 'Baseline'], [Radar, 'Active, when the scope allows it']], scan: true },
+  '/scans': { object: 'lens', tone: 'pink', title: 'Scans', text: 'Look for exposed files, weak configuration and known vulnerabilities.', features: [[Fingerprint, 'Recon'], [ScanSearch, 'Baseline'], [Radar, 'Active, when the scope allows it']], scan: true },
   '/scenarios': { object: 'board', tone: 'teal', title: 'Scenario Catalog', text: 'The full test methodology, automated and manual.', features: [[ScanSearch, 'Automated checks'], [Hand, 'Manual checklist'], [ListChecks, 'Coverage on every scan']] },
-  '/audit': { object: 'ledger', tone: 'high', title: 'Audit Log', text: 'Append-only: the database rejects updates and deletes. Latest 300 entries.', features: [[History, 'Every action'], [UserCog, 'Who did it'], [ShieldCheck, 'Cannot be altered']] },
+  '/audit': { object: 'ledger', tone: 'error', title: 'Audit Log', text: 'Append-only: the database rejects updates and deletes. Latest 300 entries.', features: [[History, 'Every action'], [UserCog, 'Who did it'], [ShieldCheck, 'Cannot be altered']] },
   '/users': { object: 'people', tone: 'pass', title: 'Users', text: 'Decide who can view, test and approve.', features: [[UserPlus, 'Add accounts'], [UserCog, 'Three roles'], [UserX, 'Disable access at once']] },
   '/account': { object: 'lock', tone: 'violet', title: 'Your Account', text: 'Keep your sign-in safe.', features: [[KeyRound, 'Change your password'], [ShieldCheck, 'Other sessions are signed out']] },
 };
