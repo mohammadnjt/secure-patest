@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-/** On the dashboard, one scroll moves between the full-height hero and the cards. */
-export function HeroSnap() {
+/** One scroll moves between a section's full-height hero and its content. */
+export function HeroSnap({ section }: { section: string }) {
   const ref = useRef<HTMLButtonElement>(null);
   const edge = () => {
     const hero = ref.current?.closest('header');
@@ -53,10 +53,10 @@ export function HeroSnap() {
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('scrollend', onScrollEnd);
     };
-  }, []);
+  }, [section]);
 
   return (
-    <button ref={ref} type="button" onClick={() => go(edge())} aria-label="Show the summary" className="hero-next">
+    <button ref={ref} type="button" onClick={() => go(edge())} aria-label="Show the content" className="hero-next">
       <ChevronDown className="h-6 w-6" />
     </button>
   );

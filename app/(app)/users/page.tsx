@@ -15,7 +15,7 @@ export default async function UsersPage() {
   const me = await requireUser('admin');
   const users = listUsers();
   return (
-    <div className="page max-w-4xl">
+    <div className="page">
       <section className="card overflow-hidden">
         <table className="table">
           <thead><tr><th>User</th><th>Role</th><th>Created</th><th></th></tr></thead>

@@ -26,7 +26,7 @@ export function SectionHero({ canScan }: { canScan: boolean }) {
   const s = SECTIONS[pathname];
   if (!s) return null;
   return (
-    <header className={cn('section-hero', pathname === '/' && 'is-home')}>
+    <header className="section-hero">
       <div className="grid w-full max-w-5xl items-center gap-6 md:grid-cols-2 md:gap-12">
         <ObjectStage active={s.object} className="mx-auto h-52 w-52 md:h-72 md:w-72" />
         <div key={pathname} className="hero-copy text-center md:text-left">
@@ -40,7 +40,7 @@ export function SectionHero({ canScan }: { canScan: boolean }) {
         </div>
       </div>
       {canScan && <Link href="/scans/new" className={cn('scan-button', pathname === '/' && 'is-green', !s.scan && 'is-hidden')} tabIndex={s.scan ? undefined : -1} aria-hidden={!s.scan}>Scan</Link>}
-      {pathname === '/' && <HeroSnap />}
+      <HeroSnap section={pathname} />
     </header>
   );
 }

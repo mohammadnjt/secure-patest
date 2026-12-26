@@ -44,8 +44,8 @@ export function Sidebar({ user }: { user: User }) {
               key={href}
               href={href}
               title={name}
-              scroll={href !== '/'}
-              onClick={() => href === '/' && active && window.scrollTo({ top: 0, behavior: 'smooth' })}
+              scroll={false}
+              onClick={() => pathname === href && window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'relative mb-0.5 flex h-11 items-center gap-3 rounded-xl px-2 text-sm font-medium transition-colors',
@@ -59,7 +59,7 @@ export function Sidebar({ user }: { user: User }) {
         })}
       </nav>
       <div className="space-y-1 px-1.5 py-3">
-        <Link href="/account" title="Account" className="flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm text-muted-foreground hover:bg-white/10 hover:text-foreground">
+        <Link href="/account" scroll={false} title="Account" className="flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm text-muted-foreground hover:bg-white/10 hover:text-foreground">
           <UserRound className="h-4 w-4 shrink-0" />
           <span className={label}>
             <span className="block truncate text-foreground">{user.username}</span>
