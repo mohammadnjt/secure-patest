@@ -29,7 +29,7 @@ export default async function Dashboard() {
   ];
 
   return (
-    <div className="page">
+    <div className="page min-h-screen">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map(({ label, value, icon: Icon, tone, href }) => (
           <Link key={label} href={href} className="card p-5 transition-colors hover:bg-white/[0.14]">

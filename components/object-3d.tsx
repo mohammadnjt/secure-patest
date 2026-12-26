@@ -9,7 +9,7 @@ type Solid = { shape: string; colors: [string, string, string]; side: [string, s
 const SOLIDS = {
   shield: {
     shape: 'M120 20c22 19 50 28 78 29 5 0 8 4 8 8v58c0 52-34 84-82 101-3 1-5 1-8 0-48-17-82-49-82-101V57c0-4 3-8 8-8 28-1 56-10 78-29z',
-    colors: ['#eabedd', '#c268a4', '#714ca4'], side: ['#814478', '#352453'],
+    colors: ['#c8f2da', '#3fb07d', '#1c6b5b'], side: ['#236f53', '#0c332b'],
     glyph: <path d="M84 118l26 27 50-56" />,
   },
   folder: {

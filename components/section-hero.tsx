@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CalendarClock, FileCheck2, Fingerprint, Hand, History, KeyRound, ListChecks, Radar, ScanSearch, ShieldCheck, Target, UserCog, UserPlus, UserX, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/ui';
+import { HeroSnap } from './hero-snap';
 import { Icon3D } from './icon-3d';
 import { ObjectStage, type ObjectName } from './object-3d';
 
 type Section = { object: ObjectName; tone: string; title: string; text: string; features: Array<[LucideIcon, string]>; scan?: boolean };
 
 const SECTIONS: Record<string, Section> = {
-  '/': { object: 'shield', tone: 'violet', title: 'Security Overview', text: 'See where your targets stand and what needs fixing first.', features: [[ScanSearch, 'Real, non-destructive checks'], [ShieldCheck, 'Only authorized targets'], [FileCheck2, 'Reports with evidence']], scan: true },
+  '/': { object: 'shield', tone: 'pass', title: 'Security Overview', text: 'See where your targets stand and what needs fixing first.', features: [[ScanSearch, 'Real, non-destructive checks'], [ShieldCheck, 'Only authorized targets'], [FileCheck2, 'Reports with evidence']], scan: true },
   '/projects': { object: 'folder', tone: 'blue', title: 'Projects & Scopes', text: 'One project per client. Scopes say what may be tested, when, and under which authorization.', features: [[Target, 'Exact targets'], [CalendarClock, 'Date windows'], [FileCheck2, 'Authorization on record']] },
   '/scans': { object: 'lens', tone: 'pink', title: 'Scans', text: 'Look for exposed files, weak configuration and known vulnerabilities.', features: [[Fingerprint, 'Recon'], [ScanSearch, 'Baseline'], [Radar, 'Active, when the scope allows it']], scan: true },
   '/scenarios': { object: 'board', tone: 'teal', title: 'Scenario Catalog', text: 'The full test methodology, automated and manual.', features: [[ScanSearch, 'Automated checks'], [Hand, 'Manual checklist'], [ListChecks, 'Coverage on every scan']] },
@@ -38,7 +39,8 @@ export function SectionHero({ canScan }: { canScan: boolean }) {
           </ul>
         </div>
       </div>
-      {canScan && <Link href="/scans/new" className={cn('scan-button', !s.scan && 'is-hidden')} tabIndex={s.scan ? undefined : -1} aria-hidden={!s.scan}>Scan</Link>}
+      {canScan && <Link href="/scans/new" className={cn('scan-button', pathname === '/' && 'is-green', !s.scan && 'is-hidden')} tabIndex={s.scan ? undefined : -1} aria-hidden={!s.scan}>Scan</Link>}
+      {pathname === '/' && <HeroSnap />}
     </header>
   );
 }

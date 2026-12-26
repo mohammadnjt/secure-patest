@@ -14,5 +14,5 @@ const THEMES: Array<[string, string]> = [
 
 export function Backdrop() {
   const pathname = usePathname();
-  return <div className="backdrop" data-theme={THEMES.find(([p]) => pathname.startsWith(p))?.[1] ?? 'violet'} aria-hidden />;
+  return <div className="backdrop" data-theme={THEMES.find(([p]) => pathname.startsWith(p))?.[1] ?? 'emerald'} aria-hidden />;
 }

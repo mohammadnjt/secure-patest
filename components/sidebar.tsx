@@ -12,7 +12,7 @@ import { Icon3D } from './icon-3d';
 import { Object3D } from './object-3d';
 
 const NAV = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard, tone: 'violet' },
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard, tone: 'pass' },
   { href: '/projects', label: 'Projects & scopes', icon: FolderKanban, tone: 'blue' },
   { href: '/scans', label: 'Scans', icon: ScanLine, tone: 'pink' },
   { href: '/scenarios', label: 'Scenario catalog', icon: ListChecks, tone: 'teal' },
@@ -44,6 +44,8 @@ export function Sidebar({ user }: { user: User }) {
               key={href}
               href={href}
               title={name}
+              scroll={href !== '/'}
+              onClick={() => href === '/' && active && window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'relative mb-0.5 flex h-11 items-center gap-3 rounded-xl px-2 text-sm font-medium transition-colors',
