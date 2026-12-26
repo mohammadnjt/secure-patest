@@ -7,10 +7,6 @@ export default async function AccountPage() {
   const user = await requireUser();
   return (
     <div className="page max-w-md">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Account</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{user.username} · {user.role}</p>
-      </div>
       <section className="card p-5">
         <h2 className="card-title mb-4">Change password</h2>
         <ActionForm action={changePassword} resetOnSuccess className="space-y-3">

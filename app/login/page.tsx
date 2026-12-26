@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getUser } from '@/lib/auth';
 import { login } from '@/lib/actions';
 import { Backdrop } from '@/components/backdrop';
-import { HeroShield } from '@/components/icon-3d';
+import { Object3D } from '@/components/object-3d';
 import { ActionForm, SubmitButton } from '@/components/forms';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +14,7 @@ export default async function LoginPage() {
       <Backdrop />
       <div className="card w-full max-w-sm p-8">
         <div className="mb-6 text-center">
-          <HeroShield className="mx-auto mb-3 w-28" />
+          <Object3D name="shield" className="object-float mx-auto mb-3 w-32" />
             <h1 className="text-lg font-semibold">SecScan</h1>
             <p className="text-xs text-muted-foreground">Sign in to continue</p>
           </div>

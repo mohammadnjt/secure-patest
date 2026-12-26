@@ -7,10 +7,6 @@ export default async function AuditPage() {
   const entries = listAudit();
   return (
     <div className="page">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Audit log</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Append-only: the database rejects updates and deletes on this table. Latest 300 entries.</p>
-      </div>
       <section className="card overflow-hidden">
         {entries.length ? (
           <table className="table">

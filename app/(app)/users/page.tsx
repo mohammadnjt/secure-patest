@@ -16,12 +16,6 @@ export default async function UsersPage() {
   const users = listUsers();
   return (
     <div className="page max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Users</h1>
-        <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
-          {Object.entries(ROLES).map(([r, d]) => <li key={r}><span className="font-medium text-foreground">{r}</span>: {d}</li>)}
-        </ul>
-      </div>
       <section className="card overflow-hidden">
         <table className="table">
           <thead><tr><th>User</th><th>Role</th><th>Created</th><th></th></tr></thead>

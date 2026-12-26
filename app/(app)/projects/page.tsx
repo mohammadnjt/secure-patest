@@ -11,10 +11,6 @@ export default async function ProjectsPage() {
   const projects = listProjects();
   return (
     <div className="page">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Projects & scopes</h1>
-        <p className="mt-1 text-sm text-muted-foreground">An engagement per client. Scopes inside a project say what may be tested, when, and under which authorization.</p>
-      </div>
 
       {hasRole(user, 'tester') && (
         <section className="card p-5">

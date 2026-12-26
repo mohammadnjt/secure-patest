@@ -16,12 +16,9 @@ export default async function ScenariosPage() {
 
   return (
     <div className="page">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Scenario catalog</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-center text-sm text-muted-foreground">
           {SCENARIOS.length} scenarios in {byCategory.size} categories. {autoCount} are checked automatically (at least partly); the rest are the manual checklist on every scan.
         </p>
-      </div>
       {[...byCategory].map(([category, items]) => (
         <section key={category} className="card overflow-hidden">
           <h2 className="card-title border-b border-border px-5 py-3">{category}</h2>

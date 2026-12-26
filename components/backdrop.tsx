@@ -7,8 +7,8 @@ const THEMES: Array<[string, string]> = [
   ['/projects', 'blue'],
   ['/scans', 'magenta'],
   ['/scenarios', 'teal'],
-  ['/audit', 'indigo'],
-  ['/users', 'indigo'],
+  ['/audit', 'amber'],
+  ['/users', 'green'],
   ['/account', 'indigo'],
 ];
 

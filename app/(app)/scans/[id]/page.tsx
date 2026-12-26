@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Download, FileText, Square } from 'lucide-react';
+import { ArrowLeft, Download, FileText } from 'lucide-react';
 import { hasRole, requireUser } from '@/lib/auth';
 import { getScan, getScope, listResults, PROFILES } from '@/lib/data';
-import { recordManualResult, stopScan } from '@/lib/actions';
+import { recordManualResult } from '@/lib/actions';
 import { SCENARIOS, SEVERITIES, getScenario, remediationFor } from '@/lib/scenarios';
 import { duration, formatDate } from '@/lib/ui';
 import { AutoRefresh } from '@/components/auto-refresh';
@@ -40,6 +40,7 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
         <ArrowLeft className="h-3.5 w-3.5" /> Scans
       </Link>
 
+      {live ? <ScanProgress scan={scan} results={results} canStop={isTester} /> : (
       <section className="card p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
@@ -53,18 +54,8 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
             </p>
           </div>
           <div className="flex gap-2">
-            {live && isTester && (
-              <ActionForm action={stopScan} confirm="Stop this scan?">
-                <input type="hidden" name="id" value={scan.id} />
-                <button className="btn-danger"><Square className="h-4 w-4" /> Stop</button>
-              </ActionForm>
-            )}
-            {!live && (
-              <>
                 <a href={`/reports/${scan.id}`} target="_blank" rel="noopener" className="btn-outline"><FileText className="h-4 w-4" /> View report</a>
                 <a href={`/reports/${scan.id}?download=1`} className="btn-outline"><Download className="h-4 w-4" /> Download</a>
-              </>
-            )}
           </div>
         </div>
 
@@ -87,8 +78,7 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
           </div>
         </div>
       </section>
-
-      {live && <ScanProgress scan={scan} results={results} />}
+      )}
 
       <Results results={results} canTriage={isTester} />
 

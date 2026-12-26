@@ -1,16 +1,16 @@
 import Link from 'next/link';
 import { CircleAlert, FolderKanban, ScanLine, ShieldAlert, Wrench } from 'lucide-react';
-import { hasRole, requireUser } from '@/lib/auth';
+import { requireUser } from '@/lib/auth';
 import { all } from '@/lib/db';
 import { listScans, severityTotals } from '@/lib/data';
 import { SEVERITIES } from '@/lib/scenarios';
 import { TOOLS, findBinary } from '@/lib/scanner/tools';
 import { SEVERITY_BAR, formatDate } from '@/lib/ui';
 import { SeverityBadge, StatusBadge } from '@/components/badges';
-import { HeroShield, Icon3D } from '@/components/icon-3d';
+import { Icon3D } from '@/components/icon-3d';
 
 export default async function Dashboard() {
-  const user = await requireUser();
+  await requireUser();
   const totals = Object.fromEntries(severityTotals().map((t) => [t.severity, t.n]));
   const maxCount = Math.max(1, ...SEVERITIES.map((s) => totals[s] ?? 0));
   const scans = listScans(8);
@@ -30,15 +30,6 @@ export default async function Dashboard() {
 
   return (
     <div className="page">
-      <section className="flex flex-col items-center py-6 text-center">
-        <HeroShield className="w-44" />
-        <h1 className="mt-5 text-3xl font-bold tracking-tight">Welcome back, {user.username}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {running ? `${running} scan${running > 1 ? 's' : ''} running` : openFindings ? `${openFindings} open findings across your targets` : 'No open findings'}
-        </p>
-        {hasRole(user, 'tester') && <Link href="/scans/new" className="scan-button mt-7">Scan</Link>}
-      </section>
-
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map(({ label, value, icon: Icon, tone, href }) => (
           <Link key={label} href={href} className="card p-5 transition-colors hover:bg-white/[0.14]">
