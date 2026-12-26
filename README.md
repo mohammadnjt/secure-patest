@@ -62,12 +62,14 @@ shows which ones were found.
 | SCN-038 | Readable cookie contents (JWT `alg:none`, claims, serialized data) | all |
 | SCN-051 / SCN-052 | Secrets in same-site JavaScript and in the page (stored redacted) | all |
 | SCN-007 | Known-vulnerable jQuery, jQuery UI, AngularJS, Bootstrap, Lodash, Moment | all |
+| SCN-103 | nginx, Apache and PHP versions with known CVEs, end-of-life PHP (from banners, so tentative) | all |
 | SCN-002 | Directory listing | baseline, active |
 | SCN-003 | Exposed files: `.git`, `.env`, backups, SQL dumps, keys, actuator, … | baseline, active |
 | SCN-064 | Admin panels and login pages | baseline, active |
 | SCN-015 | Risky HTTP methods, TRACE | baseline, active |
 | SCN-058 | Open redirect | baseline, active |
 | SCN-095 / SCN-010 | Stack traces and database errors (flags possible SQL injection) | baseline, active |
+| SCN-104 | Debug or development mode in production (Werkzeug, Django, Laravel Ignition, Symfony, Next.js, webpack, Vite) | baseline, active |
 | SCN-016 / SCN-017 / SCN-050 | nuclei / nmap / testssl.sh, when installed | baseline, active |
 
 A check whose requests all fail reports "could not test", never "pass".
