@@ -921,10 +921,167 @@ const cookieContents: Check = {
   },
 };
 
+// ---------------------------------------------------------------- server-software CVEs
+
+type ServerCve = {
+  id: string;
+  severity: Severity;
+  affects: (version: string) => boolean;
+  summary: string;
+  /** A precondition a banner cannot confirm (loaded module, OS, directive). */
+  condition?: string;
+};
+
+type ServerProduct = {
+  name: string;
+  /** Pulls a version out of a banner, e.g. "1.24.0" from "nginx/1.24.0 (Ubuntu)". */
+  re: RegExp;
+  cves: ServerCve[];
+  /** Releases older than this are end of life (no security fixes). */
+  eol?: string;
+};
+
+const lt = (v: string, limit: string) => compareVersions(v, limit) < 0;
+const eq = (v: string, other: string) => compareVersions(v, other) === 0;
+/** Inclusive on both ends. */
+const between = (v: string, lo: string, hi: string) => compareVersions(v, lo) >= 0 && compareVersions(v, hi) <= 0;
+
+// A deliberately small, hand-checked list. The point is to turn a version banner
+// into named CVEs to confirm by hand, not to replace nuclei/nmap -sV.
+export const SERVER_PRODUCTS: ServerProduct[] = [
+  {
+    name: 'nginx',
+    re: /\bnginx\/(\d+\.\d+\.\d+)/i,
+    cves: [
+      { id: 'CVE-2013-2028', severity: 'critical', affects: (v) => between(v, '1.3.9', '1.4.0'), summary: 'Stack buffer overflow in chunked-request handling (remote DoS, potential code execution).' },
+      { id: 'CVE-2017-7529', severity: 'medium', affects: (v) => between(v, '0.5.6', '1.13.2'), summary: 'Integer overflow in the range filter can leak adjacent cached memory.' },
+      { id: 'CVE-2019-20372', severity: 'medium', affects: (v) => lt(v, '1.17.7'), summary: 'HTTP request smuggling via error_page.', condition: 'certain error_page configurations' },
+      { id: 'CVE-2021-23017', severity: 'high', affects: (v) => lt(v, '1.21.0'), summary: 'Off-by-one heap write in the DNS resolver (potential remote code execution).', condition: 'only if the resolver directive is used' },
+      { id: 'CVE-2024-7347', severity: 'medium', affects: (v) => between(v, '1.5.13', '1.27.0'), summary: 'Out-of-bounds read in ngx_http_mp4_module (worker crash).', condition: 'only if the mp4 module is enabled' },
+    ],
+  },
+  {
+    name: 'Apache httpd',
+    re: /\bApache\/(\d+\.\d+\.\d+)/i,
+    cves: [
+      { id: 'CVE-2021-41773', severity: 'critical', affects: (v) => eq(v, '2.4.49'), summary: 'Path traversal and file disclosure; remote code execution when mod_cgi is enabled.' },
+      { id: 'CVE-2021-42013', severity: 'critical', affects: (v) => between(v, '2.4.49', '2.4.50'), summary: 'Path traversal / RCE (incomplete fix of CVE-2021-41773).' },
+      { id: 'CVE-2021-44790', severity: 'high', affects: (v) => lt(v, '2.4.52'), summary: 'Buffer overflow in mod_lua multipart parsing (potential RCE).', condition: 'only if mod_lua handles requests' },
+      { id: 'CVE-2023-25690', severity: 'high', affects: (v) => lt(v, '2.4.56'), summary: 'HTTP request smuggling via mod_proxy.', condition: 'certain mod_rewrite/mod_proxy rules' },
+      { id: 'CVE-2024-38475', severity: 'high', affects: (v) => lt(v, '2.4.60'), summary: 'mod_rewrite can map requests to unintended filesystem locations (disclosure, possible code execution).', condition: 'certain mod_rewrite rules' },
+    ],
+  },
+  {
+    name: 'PHP',
+    re: /\bPHP\/(\d+\.\d+\.\d+)/i,
+    eol: '8.1.0',
+    cves: [
+      {
+        id: 'CVE-2024-4577',
+        severity: 'critical',
+        affects: (v) => (v.startsWith('8.1.') && lt(v, '8.1.29')) || (v.startsWith('8.2.') && lt(v, '8.2.20')) || (v.startsWith('8.3.') && lt(v, '8.3.8')),
+        summary: 'CGI argument injection leading to remote code execution.',
+        condition: 'Windows hosts running PHP-CGI',
+      },
+    ],
+  },
+];
+
+const BANNER_CAVEAT =
+  'This match comes from the version banner alone. Banners can be stale or spoofed, and distributions back-port fixes without changing the version number, so confirm the build and configuration before reporting. A disclosed version does not by itself grant code execution or root — local privilege-escalation issues need existing access to the host.';
+
+const serverVersionVulns: Check = {
+  id: 'server-version-vulns',
+  name: 'Known server-software vulnerabilities',
+  scenarios: ['SCN-103'],
+  profiles: ALL,
+  async run({ home }) {
+    const banners = [home.headers['server'], home.headers['x-powered-by']].filter(Boolean).join('  ·  ');
+    if (!banners)
+      return [pass('SCN-103', 'No server version banner to match against CVEs', 'The response carries no Server or X-Powered-By version. Matching known CVEs needs a version; use nmap -sV or nuclei for active fingerprinting.')];
+    const out: CheckResult[] = [];
+    const matched: string[] = [];
+    for (const product of SERVER_PRODUCTS) {
+      const version = banners.match(product.re)?.[1];
+      if (!version) continue;
+      matched.push(`${product.name} ${version}`);
+      if (product.eol && lt(version, product.eol))
+        out.push(finding('SCN-103', `${product.name} ${version} is end of life`, 'medium', `${product.name} ${version} is older than ${product.eol} and no longer receives security fixes. Upgrade to a supported release.\n\n${BANNER_CAVEAT}`, home, 'tentative'));
+      for (const cve of product.cves) {
+        if (!cve.affects(version)) continue;
+        out.push(finding('SCN-103', `${product.name} ${version}: ${cve.id}`, cve.severity, `${cve.summary}${cve.condition ? `\nApplies only to: ${cve.condition}.` : ''}\n\n${BANNER_CAVEAT}`, home, 'tentative'));
+      }
+    }
+    if (out.length) return out;
+    const tracked = SERVER_PRODUCTS.reduce((n, p) => n + p.cves.length, 0);
+    if (matched.length) return [pass('SCN-103', `No known CVEs for ${matched.join(', ')} in our list`, `Matched against ${tracked} tracked CVEs. Run nuclei or nmap -sV for fuller coverage.`)];
+    return [pass('SCN-103', 'Server banner did not match a tracked product', `Banner: ${banners}\nTracked: ${SERVER_PRODUCTS.map((p) => p.name).join(', ')}.`)];
+  },
+};
+
+// ---------------------------------------------------------------- debug / dev mode
+
+const DEV_SERVERS: Array<[RegExp, string]> = [
+  [/Werkzeug\//i, 'Werkzeug (Flask) development server'],
+  [/\bWSGIServer\//i, 'Django runserver development server'],
+  [/\bSimpleHTTP\//i, 'Python http.server (not a production server)'],
+  [/WEBrick\//i, 'Ruby WEBrick development server'],
+];
+
+// Finding a production app running with debug on is a real entry point: it leaks
+// source, configuration and environment, and several of these mean RCE.
+const debugMode: Check = {
+  id: 'debug-mode',
+  name: 'Debug / development mode',
+  scenarios: ['SCN-104'],
+  profiles: PROBING,
+  async run(ctx) {
+    const { home } = ctx;
+    const out: CheckResult[] = [];
+    const probe = prober(ctx);
+
+    // Passive: a development server named in the Server banner.
+    const server = home.headers['server'] ?? '';
+    for (const [re, label] of DEV_SERVERS)
+      if (re.test(server))
+        out.push(finding('SCN-104', `${label} exposed in production`, 'medium', `Server: ${server}\nThese servers are single-threaded, unhardened and usually run with framework debug on. Serve the app with a production server (gunicorn/uwsgi/puma) behind a reverse proxy.`, home, 'firm'));
+
+    // Passive: Symfony web profiler / debug toolbar.
+    const debugToken = home.headers['x-debug-token-link'] ?? home.headers['x-debug-token'];
+    if (debugToken)
+      out.push(finding('SCN-104', 'Symfony profiler (debug toolbar) is enabled', 'high', `X-Debug-Token: ${debugToken}\nThe profiler at /_profiler exposes requests, configuration and database queries. Set APP_ENV=prod and APP_DEBUG=0.`, home, 'firm'));
+
+    // Passive: front-end dev servers referenced by the page.
+    if (/\/_next\/static\/development\/|__nextjs_original-stack-frame/.test(home.body))
+      out.push(finding('SCN-104', 'Next.js is running in development mode', 'medium', 'The page references /_next/static/development/. Build and serve with `next build && next start` (NODE_ENV=production).', home, 'firm'));
+    if (/sockjs-node|webpack-dev-server|__webpack_hmr|@vite\/client/.test(home.body))
+      out.push(finding('SCN-104', 'A front-end development server is in use', 'medium', 'The page loads a dev-server hot-reload client (webpack-dev-server/Vite), which ships source maps and unminified code and is not meant for production.', home, 'firm'));
+
+    // Active: Werkzeug interactive debugger (safe GET of a static resource).
+    const wz = await probe.get(new URL('/?__debugger__=yes&cmd=resource&f=debugger.js', home.url), { maxBody: 64 * 1024 });
+    if (wz?.status === 200 && /javascript/i.test(wz.headers['content-type'] ?? '') && /CONSOLE_MODE|werkzeug|TRACEBACK/i.test(wz.body))
+      out.push(finding('SCN-104', 'Werkzeug interactive debugger is enabled', 'high', 'Flask is running with debug=True: on any 500 the Werkzeug debugger exposes source and an interactive Python console. The console PIN is derivable from server details, so this is a path to remote code execution. Set debug=False in production.', wz, 'firm', 400));
+
+    // Active: Django technical error page (DEBUG = True) on a nonexistent path.
+    const dj = await probe.get(new URL(`/secscan-debug-${randomUUID()}`, home.url), { maxBody: 128 * 1024 });
+    if (dj && (/you're seeing this error because you have[\s\S]{0,40}DEBUG\s*=\s*True/i.test(dj.body) || /Using the URLconf defined in/i.test(dj.body)))
+      out.push(finding('SCN-104', 'Django is running with DEBUG = True', 'high', 'The technical error page exposes settings, installed apps, URL patterns and environment variables. Set DEBUG = False and configure ALLOWED_HOSTS.', dj, 'firm', 600));
+
+    // Active: Laravel Ignition debug handler.
+    const ig = await probe.get(new URL('/_ignition/health-check', home.url), { maxBody: 16 * 1024 });
+    if (ig?.status === 200 && /"can_execute_commands"|"foundSolutions"/i.test(ig.body))
+      out.push(finding('SCN-104', 'Laravel Ignition debug handler is exposed', 'high', 'The /_ignition endpoints are reachable, so the app runs with APP_DEBUG=true. Ignition before 2.5.2 is remotely exploitable (CVE-2021-3129, RCE); even when patched it leaks source and environment. Set APP_DEBUG=false.', ig, 'firm', 400));
+
+    if (out.length) return out;
+    return [probe.clean('SCN-104', 'No debug or development mode detected', 'Checked the Server banner, Symfony/Next/webpack markers, the Werkzeug debugger, Django DEBUG and Laravel Ignition.')];
+  },
+};
+
 export const CHECKS: Check[] = [
   securityHeaders,
   cookieFlags,
   serverDisclosure,
+  serverVersionVulns,
   fingerprint,
   robots,
   tlsCheck,
@@ -940,6 +1097,7 @@ export const CHECKS: Check[] = [
   httpMethods,
   openRedirect,
   errorDisclosure,
+  debugMode,
 ];
 
 /** Script tags of a page, resolved against its URL. */

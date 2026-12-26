@@ -192,6 +192,8 @@ test('a vulnerable server produces real findings', async () => {
   has('SCN-058', /Open redirect/);
   has('SCN-095', /Python traceback/);
   has('SCN-010', /possible SQL injection/);
+  has('SCN-103', /Apache httpd 2\.4\.29: CVE-2023-25690/);
+  has('SCN-103', /PHP 7\.2\.1 is end of life/);
 
   // Secrets are never stored in full.
   const stored = JSON.stringify(results);
@@ -225,6 +227,37 @@ test('requests that fail are reported as errors, not passes', async () => {
   assert.equal(s.status, 'completed', s.log);
   const sensitive = results.find((r) => r.scenario_code === 'SCN-003');
   assert.equal(sensitive?.status, 'error', JSON.stringify(sensitive));
+});
+
+test('debug and development mode are detected (SCN-104)', async () => {
+  process.env.SECSCAN_ALLOW_PRIVATE_TARGETS = '1';
+  // One synthetic server that emits every indicator, to exercise each branch.
+  const debuggy = await serve((req, res) => {
+    const url = new URL(req.url ?? '/', 'http://x');
+    if (url.pathname === '/' && url.searchParams.get('__debugger__'))
+      return void res.writeHead(200, { 'content-type': 'text/javascript' }).end('var CONSOLE_MODE = false; // werkzeug debugger resource');
+    if (url.pathname === '/')
+      return void res
+        .writeHead(200, { 'content-type': 'text/html', server: 'Werkzeug/2.0.3 Python/3.9.7', 'x-debug-token-link': '/_profiler/abc123' })
+        .end('<html><body>app<script src="/@vite/client"></script><link href="/_next/static/development/x.css"></body></html>');
+    if (url.pathname === '/_ignition/health-check')
+      return void res.writeHead(200, { 'content-type': 'application/json' }).end('{"can_execute_commands":false}');
+    res
+      .writeHead(404, { 'content-type': 'text/html' })
+      .end("<h1>Page not found (404)</h1><p>Using the URLconf defined in app.urls, Django tried these patterns.</p><p>You're seeing this error because you have <code>DEBUG = True</code> in your settings.</p>");
+  });
+  const { scan: s, results } = await scan(scope('127.0.0.1'), `http://127.0.0.1:${port(debuggy)}/`);
+  debuggy.close();
+  assert.equal(s.status, 'completed', s.log);
+  const dbg = results.filter((r) => r.scenario_code === 'SCN-104' && r.status === 'finding').map((r) => r.title);
+  const hasTitle = (re: RegExp) => assert.ok(dbg.some((t) => re.test(t)), `expected SCN-104 ${re}; got:\n${dbg.join('\n')}`);
+  hasTitle(/Werkzeug \(Flask\) development server/);
+  hasTitle(/Symfony profiler/);
+  hasTitle(/Next\.js is running in development/);
+  hasTitle(/front-end development server/);
+  hasTitle(/Werkzeug interactive debugger/);
+  hasTitle(/Django is running with DEBUG = True/);
+  hasTitle(/Laravel Ignition/);
 });
 
 test('a running scan can be cancelled', async () => {

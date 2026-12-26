@@ -72,6 +72,8 @@ export const SCENARIOS: readonly Scenario[] = [
   { code: 'SCN-007', title: 'Vulnerable JS Libraries', category: 'Server Security', tool: 'Retire.js', description: 'Detect outdated or vulnerable JavaScript libraries.', severity: 'medium' },
   { code: 'SCN-015', title: 'Change Request (Method Tamper)', category: 'Server Security', tool: 'Manual Burp/Repeater per endpoint', description: 'Test HTTP method tampering on each endpoint.', severity: 'medium' },
   { code: 'SCN-102', title: 'CORS Misconfiguration', category: 'Server Security', tool: 'Origin reflection test', description: 'Check whether the server reflects arbitrary or null origins in Access-Control-Allow-Origin, especially with credentials.', severity: 'high' },
+  { code: 'SCN-103', title: 'Known Vulnerabilities in Server Software', category: 'Server Security', tool: 'Banner version match (CVE list)', description: 'Read the web-server/runtime version from response banners and flag versions with documented CVEs. Banner-based, so confirm the module/config and exploit manually.', severity: 'high' },
+  { code: 'SCN-104', title: 'Debug / Development Mode in Production', category: 'Server Security', tool: 'Framework debug probes', description: 'Detect applications served with debug consoles, development servers, or framework debug mode enabled in production (Werkzeug, Django DEBUG, Laravel Ignition, Symfony profiler, Vite/Next dev), which expose source, config and often remote code execution.', severity: 'high' },
 
   // Infrastructure
   { code: 'SCN-013', title: 'Find IP Behind CDN', category: 'Infrastructure', tool: 'crt.sh, DNS history, Censys', description: 'Discover origin IP behind CDN/WAF.', severity: 'medium' },

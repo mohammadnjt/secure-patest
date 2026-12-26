@@ -37,3 +37,6 @@ next-env.d.ts
 
 # local data
 /data/
+
+# demo credentials note
+/mock.t
