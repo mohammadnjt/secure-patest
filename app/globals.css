@@ -226,6 +226,19 @@
   background: rgb(255 255 255 / 0.14);
   transition: transform 0.45s cubic-bezier(0.22, 1.2, 0.36, 1);
 }
+/* Solids lean to the right; the current one stands out and hovering lifts it. */
+.nav-object {
+  height: 2.25rem;
+  width: 2rem;
+  margin-left: -0.125rem;
+  flex-shrink: 0;
+  overflow: visible;
+  transform: perspective(160px) rotateY(-22deg) rotate(10deg);
+  filter: saturate(0.8) brightness(0.88);
+  transition: transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1), filter 0.3s;
+}
+.nav-item:hover .nav-object { transform: perspective(160px) translateY(-2px) rotateY(10deg) rotate(4deg) scale(1.1); filter: none; }
+.nav-item[aria-current] .nav-object { transform: perspective(160px) rotateY(-22deg) rotate(10deg) scale(1.14); filter: drop-shadow(0 3px 5px rgb(6 8 20 / 0.5)); }
 .nav-label { min-width: 0; white-space: nowrap; text-align: left; transition: opacity 0.35s; }
 .nav-label.is-folded { opacity: 0; }
 @media (max-width: 767px) { .nav-label { opacity: 0; } }

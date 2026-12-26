@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/ui';
 
-/** Original hero artwork: one extruded glass solid per section. */
+/** Original artwork: one extruded glass solid per section, plus sign-out. */
 type Solid = { shape: string; colors: [string, string, string]; side: [string, string]; glyph: ReactNode };
 
 const SOLIDS = {
@@ -41,6 +41,11 @@ const SOLIDS = {
     shape: 'M74 96V76c0-30 18-50 46-50s46 20 46 50v20h10c14 0 22 8 22 22v76c0 14-8 22-22 22H64c-14 0-22-8-22-22v-76c0-14 8-22 22-22z',
     colors: ['#d0c8ee', '#877dce', '#524485'], side: ['#59518d', '#292248'],
     glyph: <><circle cx="120" cy="144" r="12" /><path d="M120 158v24" /></>,
+  },
+  exit: {
+    shape: 'M78 22h84c14 0 22 8 22 22v156c0 14-8 22-22 22H78c-14 0-22-8-22-22V44c0-14 8-22 22-22z',
+    colors: ['#d5d9e8', '#8187a3', '#4a4f6b'], side: ['#555a76', '#262a3c'],
+    glyph: <path d="M88 122h62M126 94l28 28-28 28" />,
   },
 } satisfies Record<string, Solid>;
 

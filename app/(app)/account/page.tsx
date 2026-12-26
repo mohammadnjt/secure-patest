@@ -6,7 +6,7 @@ import { ActionForm, SubmitButton } from '@/components/forms';
 export default async function AccountPage() {
   const user = await requireUser();
   return (
-    <div className="page max-w-md">
+    <div className="page mx-auto w-full max-w-md">
       <section className="card p-5">
         <h2 className="card-title mb-4">Change password</h2>
         <ActionForm action={changePassword} resetOnSuccess className="space-y-3">
