@@ -18,11 +18,15 @@ watch the checks run live, and get a report with evidence and fixes.
 You need Node.js 22.18 or newer.
 
 ```bash
-npm install
+npm run setup                          # packages, nmap, testssl.sh, nuclei
 npm run build
 npm run user:create -- --admin alice   # asks for a password (12+ characters)
 npm start                              # http://127.0.0.1:3000
 ```
+
+`setup` uses pacman, apt, dnf or Homebrew and may ask for your sudo password. It
+puts nuclei in `.tools/` inside the project, and is safe to run again. The
+scanning tools are optional: with only `npm install`, the built-in checks still run.
 
 Working alone? Copy `.env.example` to `.env` and set
 `SECSCAN_ALLOW_SELF_APPROVAL=1`, so you can approve your own scopes.
@@ -84,6 +88,7 @@ All optional. See `.env.example`.
 | `SECSCAN_ALLOW_SELF_APPROVAL=1` | Admins may approve their own scopes |
 | `SECSCAN_ALLOW_PRIVATE_TARGETS=1` | Allow localhost and private network targets |
 | `SECSCAN_INSECURE_COOKIES=1` | Allow sign-in over plain HTTP on a LAN |
+| `SECSCAN_TOOLS` | Folder for tools installed by `npm run setup` (default `./.tools`) |
 | `SECSCAN_REPORT_COMPANY` | Your company name on the report cover |
 | `SECSCAN_REPORT_LOGO` | Path to a PNG, JPEG or SVG logo for the cover (up to 1 MB) |
 

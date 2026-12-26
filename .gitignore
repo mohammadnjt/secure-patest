@@ -38,5 +38,8 @@ next-env.d.ts
 # local data
 /data/
 
+# tools installed by npm run setup
+/.tools/
+
 # demo credentials note
 /mock.t

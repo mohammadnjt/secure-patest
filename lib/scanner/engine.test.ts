@@ -6,7 +6,9 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 process.env.SECSCAN_DB = ':memory:';
-process.env.PATH = ''; // keep external tools out of this test
+// Keep external tools out of this test.
+process.env.PATH = '';
+process.env.SECSCAN_TOOLS = '/nonexistent';
 
 const { get, all, run } = await import('../db.ts');
 const { enqueueScan, cancelScan } = await import('./engine.ts');

@@ -51,15 +51,15 @@ export function ScanProgress({ scan, results, canStop }: { scan: Scan; results: 
 
   return (
     <section className="scan-live" aria-label="Scan progress">
-      <p className="mono break-all text-center text-sm text-muted-foreground">{scan.target_url}</p>
       <div className="mx-auto grid w-full max-w-5xl items-center gap-8 md:grid-cols-2 md:gap-12">
-        <ScanOrbit stops={phases} className="mx-auto aspect-square w-full max-w-[18rem] md:max-w-[28rem]" />
+        <ScanOrbit stops={phases} className="mx-auto aspect-square w-full max-w-[min(18rem,40svh)] md:max-w-[min(28rem,52svh)]" />
         <div>
           <h1 className="text-center text-3xl font-light tracking-tight md:text-left md:text-[2.6rem] md:leading-tight">Scanning…</h1>
-          <p key={step?.name} className="hero-copy mt-2 text-center text-muted-foreground md:text-left" role="status">
+          <p className="mono mt-1 truncate text-center text-sm text-muted-foreground md:text-left" title={scan.target_url}>{scan.target_url}</p>
+          <p key={step?.name} className="hero-copy mt-1 text-center md:text-left" role="status">
             {step?.name ?? (scan.status === 'queued' ? 'Waiting in queue' : 'Connecting to the target')}
           </p>
-          <ul className="mt-6 space-y-2">
+          <ul className="mt-4 space-y-1">
             {phases.map((p) => {
               const { state, found: n } = p;
               return (

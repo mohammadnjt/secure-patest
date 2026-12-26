@@ -2,7 +2,7 @@
 // are spawned without a shell, get the already-validated address where the tool
 // supports it, and are rate limited and time boxed.
 import { spawn } from 'node:child_process';
-import { accessSync, constants } from 'node:fs';
+import { accessSync, constants, existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -28,11 +28,16 @@ export type Tool = {
   run: (bin: string, ctx: ToolCtx) => Promise<CheckResult[]>;
 };
 
+/** Where `npm run setup` puts tools that have no system package. */
+export const LOCAL_TOOLS = path.resolve(/*turbopackIgnore: true*/ process.env.SECSCAN_TOOLS || '.tools');
+export const NUCLEI_TEMPLATES = path.join(LOCAL_TOOLS, 'nuclei-templates');
+
+/** Looks on PATH first, then in the project's own .tools folder. */
 export function findBinary(names: string[]): string | null {
-  for (const dir of (process.env.PATH ?? '').split(path.delimiter)) {
+  for (const dir of [...(process.env.PATH ?? '').split(path.delimiter), LOCAL_TOOLS]) {
     if (!dir) continue;
     for (const name of names) {
-      const file = path.join(dir, name);
+      const file = path.join(/*turbopackIgnore: true*/ dir, name);
       try {
         accessSync(file, constants.X_OK);
         return file;
@@ -61,7 +66,7 @@ export function runProcess(bin: string, args: string[], signal: AbortSignal, tim
       if (stdout.length < limit) stdout += d.toString('utf8');
     });
     child.stderr.on('data', (d: Buffer) => {
-      stderr = (stderr + d.toString('utf8')).slice(-8000);
+      stderr = (stderr + d.toString('utf8')).slice(-256 * 1024);
     });
     child.on('error', reject);
     child.on('close', (code, sig) => {
@@ -128,6 +133,14 @@ export function parseNuclei(jsonl: string): CheckResult[] {
   return out;
 }
 
+/** nuclei exits with 0 even when it gives up on the target, which must not count as a pass. */
+export function nucleiProblem(code: number | null, stderr: string, target: URL): string | null {
+  // Some templates try other ports of the host; only the target's own port matters.
+  const address = `${target.hostname}:${target.port || (target.protocol === 'https:' ? '443' : '80')}`;
+  if (stderr.includes(`Skipped ${address} from target list as found unresponsive`)) return 'nuclei stopped early: the target stopped responding';
+  return code === 0 ? null : 'nuclei failed';
+}
+
 const nuclei: Tool = {
   id: 'nuclei',
   name: 'nuclei',
@@ -142,16 +155,16 @@ const nuclei: Tool = {
     const args = [
       '-u', ctx.target.href,
       ...scope,
-      '-jsonl', '-silent', '-nc',
+      ...(existsSync(NUCLEI_TEMPLATES) ? ['-t', NUCLEI_TEMPLATES] : []), // otherwise nuclei's default folder
+      '-jsonl', '-nc', // findings go to stdout, messages to stderr
       '-duc', // no update check
       '-ni', // no interactsh: never send target data to third-party OOB servers
       '-rl', '10', '-c', '5', '-timeout', '10', '-retries', '0',
     ];
     const res = await runProcess(bin, args, ctx.signal, 45 * 60_000);
     const hits = parseNuclei(res.stdout);
-    if (res.code !== 0 && hits.length === 0) {
-      return [{ scenario: 'SCN-016', title: 'nuclei failed', status: 'error', severity: 'info', confidence: 'firm', evidence: res.stderr.trim().slice(-2000) || `exit code ${res.code}` }];
-    }
+    const problem = nucleiProblem(res.code, res.stderr, ctx.target);
+    if (problem) hits.push({ scenario: 'SCN-016', title: problem, status: 'error', severity: 'info', confidence: 'firm', evidence: res.stderr.trim().slice(-2000) || `exit code ${res.code}` });
     if (hits.length) return hits;
     return [{ scenario: 'SCN-016', title: 'nuclei found no matches', status: 'pass', severity: 'info', confidence: 'firm', evidence: `nuclei ${args.slice(2, 6).join(' ')}` }];
   },
@@ -231,17 +244,28 @@ const nmap: Tool = {
 
 type TestsslEntry = { id?: string; severity?: string; finding?: string; cve?: string };
 
+// Readable titles for entries whose raw id means little to a report reader.
+const TESTSSL_TITLES: Record<string, string> = {
+  cert_chain_of_trust: 'Certificate is not trusted',
+  cert_expirationStatus: 'Certificate has expired or expires soon',
+  cert_revocation: 'Certificate has no revocation information',
+  cert_trust: 'Certificate does not match the host name',
+  DNS_CAArecord: 'No CAA DNS record limits who may issue certificates',
+};
+
 export function parseTestssl(entries: TestsslEntry[]): CheckResult[] {
   const map: Record<string, Severity> = { LOW: 'low', MEDIUM: 'medium', HIGH: 'high', CRITICAL: 'critical' };
   return entries
-    .filter((e) => e.severity && map[e.severity])
+    // cert_notAfter repeats what cert_expirationStatus already reports.
+    .filter((e) => e.severity && map[e.severity] && !(e.id?.startsWith('cert_notAfter') && entries.some((o) => o.id?.startsWith('cert_expirationStatus') && map[o.severity ?? ''])))
     .map((e) => ({
       scenario: 'SCN-050',
-      title: `${e.id}: ${(e.finding ?? '').slice(0, 120)}`,
+      // Servers with several certificates add a suffix such as "<cert#1>" to the id.
+      title: TESTSSL_TITLES[(e.id ?? '').split(/[ <]/)[0]] ?? `${e.id}: ${(e.finding ?? '').slice(0, 120)}`,
       status: 'finding' as const,
       severity: map[e.severity!],
       confidence: 'firm' as const,
-      evidence: `${e.finding ?? ''}${e.cve ? `\n${e.cve}` : ''}`,
+      evidence: `${e.id}: ${e.finding ?? ''}${e.cve ? `\n${e.cve}` : ''}`,
     }));
 }
 
