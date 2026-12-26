@@ -11,7 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-screen">
       <Backdrop />
       <Sidebar user={user} />
-      <main className="min-w-0 flex-1">
+      <main className="relative min-w-0 flex-1">
         <SectionHero canScan={hasRole(user, 'tester')} />
         {children}
       </main>

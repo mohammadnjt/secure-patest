@@ -74,7 +74,7 @@ export function Object3D({ name, className }: { name: ObjectName; className?: st
         <rect className="object-beam" x="0" y="0" width="240" height="40" fill={url('gloss')} />
       </g>
       <path d={shape} fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="2" />
-      <g fill="none" strokeWidth="17" strokeLinecap="round" strokeLinejoin="round">
+      <g className="object-glyph" fill="none" strokeWidth="17" strokeLinecap="round" strokeLinejoin="round">
         <g stroke={side[1]} strokeOpacity="0.6" transform="translate(0 6)">{glyph}</g>
         <g stroke="#fff">{glyph}</g>
       </g>
@@ -83,12 +83,35 @@ export function Object3D({ name, className }: { name: ObjectName; className?: st
 }
 
 /** Every object stacked in one place; changing `active` melts one into the next. */
-export function ObjectStage({ active, scanning = false, className }: { active: ObjectName; scanning?: boolean; className?: string }) {
+export function ObjectStage({ active, className }: { active: ObjectName; className?: string }) {
   return (
-    <div className={cn('object-stage', scanning && 'is-scanning', className)}>
+    <div className={cn('object-stage', className)}>
       {(Object.keys(SOLIDS) as ObjectName[]).map((name) => (
         <div key={name} className="object-layer" data-active={name === active}><Object3D name={name} className="h-full w-full" /></div>
       ))}
+    </div>
+  );
+}
+
+/** The lens searches in the middle of a ring and leans towards the object being checked. */
+export function ScanOrbit({ stops, className }: { stops: Array<{ object: ObjectName; state: 'now' | 'done' | 'todo' }>; className?: string }) {
+  const point = (i: number, radius: number) => {
+    const angle = (i / stops.length) * 2 * Math.PI - Math.PI / 2;
+    return { x: (Math.cos(angle) * radius).toFixed(2), y: (Math.sin(angle) * radius).toFixed(2) };
+  };
+  const now = stops.findIndex((s) => s.state === 'now');
+  const lean = now < 0 ? { x: 0, y: 0 } : point(now, 10);
+  return (
+    <div className={cn('scan-orbit', className)} aria-hidden>
+      {stops.map(({ object, state }, i) => {
+        const { x, y } = point(i, 45);
+        return (
+          <span key={object} className="orbit-stop" style={{ left: `calc(50% + ${x}%)`, top: `calc(50% + ${y}%)`, animationDelay: `${0.15 + i * 0.09}s` }}>
+            <span data-state={state}><Object3D name={object} className="h-full w-full" /></span>
+          </span>
+        );
+      })}
+      <span className="orbit-lens" style={{ transform: `translate(${lean.x}%, ${lean.y}%)` }}><Object3D name="lens" className="h-full w-full" /></span>
     </div>
   );
 }

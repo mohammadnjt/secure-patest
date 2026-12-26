@@ -45,9 +45,9 @@ real database is not touched. To start over, delete `data/demo.db*`.
 2. **Request a scope:** the host or IP, a date window, and an authorization
    reference such as a contract number.
 3. **Approve it** as an admin. By default this must be a different person.
-4. **Press Scan**, enter the URL and choose a profile.
+4. **Press Scan**, enter the address, choose the depth and press *Start*.
 5. **Review the results.** Mark false positives, record manual tests, and open
-   or download the report.
+   the report or download it as a PDF.
 
 | Profile | What it does |
 | --- | --- |
@@ -84,6 +84,11 @@ All optional. See `.env.example`.
 | `SECSCAN_ALLOW_SELF_APPROVAL=1` | Admins may approve their own scopes |
 | `SECSCAN_ALLOW_PRIVATE_TARGETS=1` | Allow localhost and private network targets |
 | `SECSCAN_INSECURE_COOKIES=1` | Allow sign-in over plain HTTP on a LAN |
+| `SECSCAN_REPORT_COMPANY` | Your company name on the report cover |
+| `SECSCAN_REPORT_LOGO` | Path to a PNG, JPEG or SVG logo for the cover (up to 1 MB) |
+
+PDF reports need Chrome or Chromium on the server; page numbers need version 131
+or newer. Without a browser, reports download as HTML.
 
 To reset a password: `npm run user:create -- --reset <name>`
 

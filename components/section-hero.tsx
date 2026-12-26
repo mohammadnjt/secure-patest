@@ -23,13 +23,16 @@ const SECTIONS: Record<string, Section> = {
 /** Lives in the layout, so it stays mounted and animates between sections. */
 export function SectionHero({ canScan }: { canScan: boolean }) {
   const pathname = usePathname();
-  const s = SECTIONS[pathname];
+  // The new-scan form opens beside the lens, in the place of the section text.
+  const compose = pathname === '/scans/new';
+  const s = SECTIONS[compose ? '/scans' : pathname];
   if (!s) return null;
+  const button = s.scan && !compose;
   return (
-    <header className="section-hero">
+    <header className={cn('section-hero', compose && 'is-compose')}>
       <div className="grid w-full max-w-5xl items-center gap-6 md:grid-cols-2 md:gap-12">
         <ObjectStage active={s.object} className="mx-auto h-52 w-52 md:h-72 md:w-72" />
-        <div key={pathname} className="hero-copy text-center md:text-left">
+        {!compose && <div key={pathname} className="hero-copy text-center md:text-left">
           <h1 className="text-3xl font-light tracking-tight md:text-[2.6rem] md:leading-tight">{s.title}</h1>
           <p className="mx-auto mt-3 max-w-sm text-muted-foreground md:mx-0">{s.text}</p>
           <ul className="mt-6 inline-flex flex-col gap-3.5 text-left">
@@ -37,10 +40,10 @@ export function SectionHero({ canScan }: { canScan: boolean }) {
               <li key={label} className="flex items-center gap-3 text-sm font-semibold"><Icon3D tone={s.tone} size="sm"><Icon /></Icon3D>{label}</li>
             ))}
           </ul>
-        </div>
+        </div>}
       </div>
-      {canScan && <Link href="/scans/new" className={cn('scan-button', pathname === '/' && 'is-green', !s.scan && 'is-hidden')} tabIndex={s.scan ? undefined : -1} aria-hidden={!s.scan}>Scan</Link>}
-      <HeroSnap section={pathname} />
+      {canScan && <Link href="/scans/new" className={cn('scan-button', pathname === '/' && 'is-green', !button && 'is-hidden')} tabIndex={button ? undefined : -1} aria-hidden={!button}>Scan</Link>}
+      {!compose && <HeroSnap section={pathname} />}
     </header>
   );
 }

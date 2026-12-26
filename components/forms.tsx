@@ -51,12 +51,12 @@ export function ActionForm({
   );
 }
 
-export function SubmitButton({ children, className }: { children: ReactNode; className?: string }) {
+export function SubmitButton({ children, className, round = false }: { children: ReactNode; className?: string; round?: boolean }) {
   const pending = useContext(Pending);
   return (
-    <button type="submit" disabled={pending} className={cn('btn-primary', className)}>
-      {pending && <LoaderCircle className="h-4 w-4 animate-spin" />}
-      {children}
+    <button type="submit" disabled={pending} className={cn(round ? 'scan-button' : 'btn-primary', className)}>
+      {pending && <LoaderCircle className={round ? 'h-8 w-8 animate-spin' : 'h-4 w-4 animate-spin'} />}
+      {!(round && pending) && children}
     </button>
   );
 }

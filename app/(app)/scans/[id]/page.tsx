@@ -4,6 +4,7 @@ import { ArrowLeft, Download, FileText } from 'lucide-react';
 import { hasRole, requireUser } from '@/lib/auth';
 import { getScan, getScope, listResults, PROFILES } from '@/lib/data';
 import { recordManualResult } from '@/lib/actions';
+import { findBrowser } from '@/lib/pdf';
 import { SCENARIOS, SEVERITIES, getScenario, remediationFor } from '@/lib/scenarios';
 import { duration, formatDate } from '@/lib/ui';
 import { AutoRefresh } from '@/components/auto-refresh';
@@ -26,6 +27,7 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
   }));
   const live = scan.status === 'queued' || scan.status === 'running';
   const isTester = hasRole(user, 'tester');
+  const pdf = findBrowser() !== null;
 
   const findings = results.filter((r) => r.status === 'finding');
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, findings.filter((f) => f.severity === s).length]));
@@ -55,7 +57,7 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
           </div>
           <div className="flex gap-2">
                 <a href={`/reports/${scan.id}`} target="_blank" rel="noopener" className="btn-outline"><FileText className="h-4 w-4" /> View report</a>
-                <a href={`/reports/${scan.id}?download=1`} className="btn-outline"><Download className="h-4 w-4" /> Download</a>
+                <a href={`/reports/${scan.id}?download=${pdf ? 'pdf' : 'html'}`} className="btn-outline"><Download className="h-4 w-4" /> Download {pdf ? 'PDF' : 'HTML'}</a>
           </div>
         </div>
 

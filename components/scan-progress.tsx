@@ -6,12 +6,12 @@ import { TOOLS } from '@/lib/scanner/tools';
 import { cn } from '@/lib/ui';
 import { ActionForm } from './forms';
 import { Icon3D } from './icon-3d';
-import { ObjectStage, type ObjectName } from './object-3d';
+import { ScanOrbit, type ObjectName } from './object-3d';
 import { ScenarioIcon } from './scenario-icon';
 
 type Phase = { name: string; object: ObjectName; icon: string; codes: string[] };
 
-const BEHAVIOUR: Phase = { name: 'Server behaviour', object: 'lens', icon: 'SCN-104', codes: [] };
+const BEHAVIOUR: Phase = { name: 'Server behaviour', object: 'ledger', icon: 'SCN-104', codes: [] };
 const EXTERNAL: Phase = { name: 'External tools', object: 'board', icon: 'SCN-016', codes: [] };
 const PHASES: Phase[] = [
   { name: 'Configuration', object: 'shield', icon: 'SCN-005', codes: ['SCN-004', 'SCN-005', 'SCN-006', 'SCN-050', 'SCN-068', 'SCN-102', 'SCN-103'] },
@@ -41,29 +41,33 @@ export function ScanProgress({ scan, results, canStop }: { scan: Scan; results: 
   const found = (list: typeof steps) =>
     results.filter((r) => r.status === 'finding' && r.severity !== 'info' && list.some((s) => s.source === r.source && s.codes.includes(r.scenario_code))).length;
 
+  const phases = PHASES.flatMap((p) => {
+    const own = steps.filter((s) => s.phase === p);
+    if (!own.length) return [];
+    const done = steps.filter((s, i) => s.phase === p && i < current).length;
+    const state = step?.phase === p ? ('now' as const) : done === own.length ? ('done' as const) : ('todo' as const);
+    return [{ ...p, total: own.length, done, state, found: found(own) }];
+  });
+
   return (
     <section className="scan-live" aria-label="Scan progress">
       <p className="mono break-all text-center text-sm text-muted-foreground">{scan.target_url}</p>
       <div className="mx-auto grid w-full max-w-5xl items-center gap-8 md:grid-cols-2 md:gap-12">
-        <ObjectStage scanning active={step?.phase.object ?? 'lens'} className="mx-auto h-56 w-56 md:h-80 md:w-80" />
+        <ScanOrbit stops={phases} className="mx-auto aspect-square w-full max-w-[18rem] md:max-w-[28rem]" />
         <div>
           <h1 className="text-center text-3xl font-light tracking-tight md:text-left md:text-[2.6rem] md:leading-tight">Scanning…</h1>
           <p key={step?.name} className="hero-copy mt-2 text-center text-muted-foreground md:text-left" role="status">
             {step?.name ?? (scan.status === 'queued' ? 'Waiting in queue' : 'Connecting to the target')}
           </p>
           <ul className="mt-6 space-y-2">
-            {PHASES.map((p) => {
-              const own = steps.filter((s) => s.phase === p);
-              if (!own.length) return null;
-              const done = steps.filter((s, i) => s.phase === p && i < current).length;
-              const state = step?.phase === p ? 'now' : done === own.length ? 'done' : 'todo';
-              const n = found(own);
+            {phases.map((p) => {
+              const { state, found: n } = p;
               return (
                 <li key={p.name} className={cn('phase', state === 'now' && 'is-now')}>
                   <Icon3D tone={state === 'now' ? 'violet' : n ? 'high' : state === 'done' ? 'pass' : 'info'}><ScenarioIcon code={p.icon} /></Icon3D>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">{p.name}</span>
-                    <span className="block text-xs text-muted-foreground">{done} of {own.length} checks{n ? ` · ${n} found` : ''}</span>
+                    <span className="block text-xs text-muted-foreground">{p.done} of {p.total} checks{n ? ` · ${n} found` : ''}</span>
                   </span>
                   {state === 'now' && <span className="scan-dots" aria-hidden><i /><i /><i /></span>}
                   {state === 'done' && <Check className="h-5 w-5 text-success" aria-label="done" />}

@@ -222,6 +222,31 @@ const REMEDIATION: Record<string, string> = {
   'Business Logic': 'Conduct thorough manual business logic review with domain experts. Implement server-side invariant checks for all financial flows.',
 };
 
+// Specific advice for scenarios the scanner reports itself; others use their category's.
+const REMEDIATION_BY_CODE: Record<string, string> = {
+  'SCN-002': 'Turn off automatic directory listings in the web server and remove files that should not be public.',
+  'SCN-003': 'Remove the file from the web root and block access to dotfiles, backups and dumps. Treat any credentials it contained as compromised and rotate them.',
+  'SCN-004': 'Set Secure, HttpOnly and SameSite=Lax (or Strict) on session cookies. Leave HttpOnly off only for cookies that scripts must read.',
+  'SCN-005': 'Send the missing header on every response, from the web server or a shared middleware. Introduce a Content-Security-Policy in report-only mode first.',
+  'SCN-006': 'Remove version numbers from the Server, X-Powered-By and similar headers, and keep the software patched.',
+  'SCN-007': 'Upgrade the library to a supported release, retest the pages that use it, and track front-end dependencies for new advisories.',
+  'SCN-010': 'Confirm the issue by hand. If it is real, use parameterized queries for all database access and give the database account the least privileges it needs.',
+  'SCN-014': 'Do not rely on robots.txt to hide pages. Protect sensitive paths with authentication.',
+  'SCN-015': 'Allow only the HTTP methods the application uses, disable TRACE, and require authorization for methods that change data.',
+  'SCN-038': 'Keep sensitive data out of readable cookies. Use a random session identifier, or signed tokens whose signature and algorithm the server verifies.',
+  'SCN-050': 'Serve the site over HTTPS only, redirect HTTP to HTTPS, support TLS 1.2 and 1.3 only, and renew certificates automatically.',
+  'SCN-051': 'Revoke and replace the exposed credential, then move it to the server. Anything sent to a browser is public.',
+  'SCN-052': 'Revoke and replace the exposed credential, and stop including it in the response.',
+  'SCN-058': 'Redirect only to relative paths or to an allowlist of trusted destinations. Reject everything else.',
+  'SCN-064': 'Restrict the page to trusted networks or a VPN, and require multi-factor authentication.',
+  'SCN-068': 'Send Cache-Control: no-store (or private) on personalised responses and on responses that set cookies.',
+  'SCN-087': 'Remove headers and markers that identify the technology where practical, and keep the listed components patched.',
+  'SCN-095': 'Show a generic error page, log details on the server only, and turn off debug output in production.',
+  'SCN-102': 'Allow only an explicit list of trusted origins. Never reflect the Origin header or accept "null" together with credentials.',
+  'SCN-103': 'Confirm the installed version, because distributions often backport fixes without changing it. Then upgrade to a supported, patched release.',
+  'SCN-104': 'Run a production build with debug mode off, and make sure debug consoles and development servers cannot be reached from outside.',
+};
+
 const BY_CODE = new Map(SCENARIOS.map((s) => [s.code, s]));
 
 export function getScenario(code: string): Scenario | undefined {
@@ -230,7 +255,7 @@ export function getScenario(code: string): Scenario | undefined {
 
 export function remediationFor(code: string): string {
   const category = BY_CODE.get(code)?.category;
-  return (category && REMEDIATION[category]) || 'Review the evidence and remediate according to vendor best practices.';
+  return REMEDIATION_BY_CODE[code] ?? REMEDIATION[category ?? ''] ?? 'Review the evidence and remediate according to vendor best practices.';
 }
 
 export function severityRank(s: Severity): number {
