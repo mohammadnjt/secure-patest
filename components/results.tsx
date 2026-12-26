@@ -1,12 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type { Result } from '@/lib/data';
 import { triageResult } from '@/lib/actions';
 import { cn } from '@/lib/ui';
 import { SeverityBadge, StatusBadge } from './badges';
 import { ActionForm, SubmitButton } from './forms';
+import { Icon3D } from './icon-3d';
+import { ScenarioIcon } from './scenario-icon';
 
 export type ResultView = Result & { remediation: string; scenario_title: string };
 
@@ -39,7 +41,7 @@ export function Results({ results, canTriage }: { results: ResultView[]; canTria
     <section className="card overflow-hidden">
       <div className="flex flex-wrap items-center gap-3 border-b border-border p-4">
         <h2 className="card-title">Results <span className="font-normal text-muted-foreground">({shown.length})</span></h2>
-        <div className="ml-auto flex gap-2">
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
           <select value={status} onChange={(e) => setStatus(e.target.value)} className="input h-8 w-auto py-0 text-xs" aria-label="Status filter">
             <option value="open">Findings and errors</option>
             <option value="all">All results</option>
@@ -54,23 +56,30 @@ export function Results({ results, canTriage }: { results: ResultView[]; canTria
       {shown.length === 0 ? (
         <p className="p-6 text-center text-sm text-muted-foreground">Nothing matches these filters.</p>
       ) : (
-        <ul className="divide-y divide-border">
-          {shown.map((r) => {
+        <ul className="space-y-2.5 p-2.5 sm:p-4">
+          {shown.map((r, i) => {
             const expanded = open.has(r.id);
+            const badge = r.status === 'finding' ? <SeverityBadge severity={r.severity} /> : <StatusBadge status={r.status} />;
             return (
-              <li key={r.id}>
-                <button onClick={() => toggle(r.id)} className="flex w-full items-center gap-3 p-3 text-left hover:bg-secondary/20" aria-expanded={expanded}>
-                  {expanded ? <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
-                  <span className="mono w-16 shrink-0 text-muted-foreground">{r.scenario_code}</span>
+              <li
+                key={r.id}
+                className={cn('result-row relative overflow-hidden rounded-2xl border bg-black/15 transition-colors', expanded ? 'border-white/30' : 'border-white/10 hover:bg-white/[0.06]')}
+                style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}
+              >
+                <button onClick={() => toggle(r.id)} className="flex w-full items-center gap-3 px-3 py-3.5 sm:gap-4 sm:px-4 text-left" aria-expanded={expanded}>
+                  <Icon3D tone={r.status === 'finding' ? r.severity : r.status}><ScenarioIcon code={r.scenario_code} /></Icon3D>
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block truncate text-sm', r.status === 'pass' ? 'text-muted-foreground' : 'font-medium')}>{r.title}</span>
-                    <span className="block text-[11px] text-muted-foreground">{r.scenario_title} · {r.source}{r.confidence !== 'firm' ? ` · ${r.confidence}` : ''}</span>
+                    <span className={cn('block break-words text-sm', r.status === 'pass' ? 'text-muted-foreground' : 'font-semibold')}>{r.title}</span>
+                    <span className="mt-1 block sm:hidden">{badge}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      <span className="font-mono">{r.scenario_code}</span> · {r.scenario_title} · {r.source}{r.confidence !== 'firm' ? ` · ${r.confidence}` : ''}
+                    </span>
                   </span>
-                  {r.status === 'finding' && <SeverityBadge severity={r.severity} />}
-                  <StatusBadge status={r.status} />
+                  <span className="hidden sm:block">{badge}</span>
+                  <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', expanded && 'rotate-180')} />
                 </button>
                 {expanded && (
-                  <div className="space-y-3 bg-secondary/10 px-4 pb-4 pt-1 md:pl-[5.75rem]">
+                  <div className="space-y-3 border-t border-white/10 p-4">
                     {r.evidence && <Block title="Evidence">{r.evidence}</Block>}
                     {(r.status === 'finding' || r.status === 'false_positive') && (
                       <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
@@ -113,7 +122,7 @@ export function Results({ results, canTriage }: { results: ResultView[]; canTria
 
 function Block({ title, children, mono }: { title: string; children: string; mono?: boolean }) {
   return (
-    <div className="rounded-md border border-border bg-card p-3">
+    <div className="rounded-md border border-white/10 bg-black/25 p-3">
       <div className="mb-1.5 text-xs font-semibold">{title}</div>
       <pre className={cn('max-h-80 overflow-auto whitespace-pre-wrap break-all text-xs text-muted-foreground', mono && 'font-mono text-[11px]')}>{children}</pre>
     </div>

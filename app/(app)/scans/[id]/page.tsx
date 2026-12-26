@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Download, FileText, LoaderCircle, Square } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Square } from 'lucide-react';
 import { hasRole, requireUser } from '@/lib/auth';
 import { getScan, getScope, listResults, PROFILES } from '@/lib/data';
 import { recordManualResult, stopScan } from '@/lib/actions';
@@ -10,6 +10,8 @@ import { AutoRefresh } from '@/components/auto-refresh';
 import { SeverityBadge, StatusBadge } from '@/components/badges';
 import { ActionForm, SubmitButton } from '@/components/forms';
 import { Results } from '@/components/results';
+import { ScanProgress } from '@/components/scan-progress';
+import { ScenarioIcon } from '@/components/scenario-icon';
 
 export default async function ScanPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -30,11 +32,10 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
   const covered = new Set(results.map((r) => r.scenario_code));
   const manual = SCENARIOS.filter((s) => !covered.has(s.code));
   const byCategory = Map.groupBy(manual, (s) => s.category);
-  const lastLog = scan.log.trim().split('\n').at(-1) ?? '';
 
   return (
     <div className="page">
-      {live && <AutoRefresh />}
+      {live && <AutoRefresh ms={1200} />}
       <Link href="/scans" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-3.5 w-3.5" /> Scans
       </Link>
@@ -67,31 +68,27 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
           </div>
         </div>
 
-        {live && (
-          <div className="mt-5 flex items-center gap-2 rounded-md border border-accent/30 bg-accent/5 px-3 py-2 text-xs text-accent">
-            <LoaderCircle className="h-4 w-4 animate-spin" />
-            <span className="mono truncate">{lastLog || 'Waiting in queue…'}</span>
-          </div>
-        )}
         {scan.error && <p className="mt-4 rounded-md border border-error/30 bg-error/5 px-3 py-2 text-sm text-error">{scan.error}</p>}
 
         <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-7">
           {SEVERITIES.map((s) => (
-            <div key={s} className="rounded-md border border-border bg-secondary/20 p-3">
+            <div key={s} className="rounded-2xl border border-white/10 bg-black/20 p-3">
               <div className="text-xl font-bold tabular-nums">{counts[s]}</div>
               <SeverityBadge severity={s} />
             </div>
           ))}
-          <div className="rounded-md border border-border bg-secondary/20 p-3">
+          <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
             <div className="text-xl font-bold tabular-nums">{results.filter((r) => r.status === 'pass').length}</div>
             <div className="text-[10px] uppercase tracking-wide text-muted-foreground">passed</div>
           </div>
-          <div className="rounded-md border border-border bg-secondary/20 p-3">
+          <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
             <div className="text-xl font-bold tabular-nums">{covered.size}<span className="text-sm text-muted-foreground">/{SCENARIOS.length}</span></div>
             <div className="text-[10px] uppercase tracking-wide text-muted-foreground">scenarios covered</div>
           </div>
         </div>
       </section>
+
+      {live && <ScanProgress scan={scan} results={results} />}
 
       <Results results={results} canTriage={isTester} />
 
@@ -112,6 +109,7 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
                   <li key={s.code}>
                     <details className="rounded-md border border-border">
                       <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2 text-sm">
+                        <ScenarioIcon code={s.code} className="h-4 w-4 shrink-0 text-muted-foreground" />
                         <span className="mono w-16 shrink-0 text-muted-foreground">{s.code}</span>
                         <span className="flex-1">{s.title}</span>
                         <SeverityBadge severity={s.severity} />

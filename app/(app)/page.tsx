@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { CircleAlert, FolderKanban, ScanLine, ShieldAlert, Wrench } from 'lucide-react';
-import { requireUser } from '@/lib/auth';
+import { hasRole, requireUser } from '@/lib/auth';
 import { all } from '@/lib/db';
 import { listScans, severityTotals } from '@/lib/data';
 import { SEVERITIES } from '@/lib/scenarios';
 import { TOOLS, findBinary } from '@/lib/scanner/tools';
 import { SEVERITY_BAR, formatDate } from '@/lib/ui';
 import { SeverityBadge, StatusBadge } from '@/components/badges';
+import { HeroShield, Icon3D } from '@/components/icon-3d';
 
 export default async function Dashboard() {
   const user = await requireUser();
@@ -21,23 +22,27 @@ export default async function Dashboard() {
   const tools = TOOLS.map((t) => ({ name: t.name, path: findBinary(t.binaries) }));
 
   const stats = [
-    { label: 'Active projects', value: projects, icon: FolderKanban, href: '/projects' },
-    { label: 'Scans running', value: running, icon: ScanLine, href: '/scans' },
-    { label: 'Open findings', value: openFindings, icon: CircleAlert, href: '/scans' },
-    { label: 'Scopes awaiting approval', value: pending, icon: ShieldAlert, href: '/projects' },
+    { label: 'Active projects', value: projects, icon: FolderKanban, tone: 'blue', href: '/projects' },
+    { label: 'Scans running', value: running, icon: ScanLine, tone: 'pink', href: '/scans' },
+    { label: 'Open findings', value: openFindings, icon: CircleAlert, tone: 'high', href: '/scans' },
+    { label: 'Scopes awaiting approval', value: pending, icon: ShieldAlert, tone: 'teal', href: '/projects' },
   ];
 
   return (
     <div className="page">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Signed in as {user.username} ({user.role})</p>
-      </div>
+      <section className="flex flex-col items-center py-6 text-center">
+        <HeroShield className="w-44" />
+        <h1 className="mt-5 text-3xl font-bold tracking-tight">Welcome back, {user.username}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {running ? `${running} scan${running > 1 ? 's' : ''} running` : openFindings ? `${openFindings} open findings across your targets` : 'No open findings'}
+        </p>
+        {hasRole(user, 'tester') && <Link href="/scans/new" className="scan-button mt-7">Scan</Link>}
+      </section>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map(({ label, value, icon: Icon, href }) => (
-          <Link key={label} href={href} className="card p-5 transition-colors hover:border-primary/30">
-            <Icon className="mb-3 h-4 w-4 text-primary" />
+        {stats.map(({ label, value, icon: Icon, tone, href }) => (
+          <Link key={label} href={href} className="card p-5 transition-colors hover:bg-white/[0.14]">
+            <Icon3D tone={tone} className="mb-4"><Icon /></Icon3D>
             <div className="text-2xl font-bold tabular-nums">{value}</div>
             <div className="text-xs text-muted-foreground">{label}</div>
           </Link>
@@ -51,7 +56,7 @@ export default async function Dashboard() {
             {SEVERITIES.map((s) => (
               <div key={s} className="flex items-center gap-3">
                 <span className="w-16 text-xs capitalize text-muted-foreground">{s}</span>
-                <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-secondary">
+                <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-black/25">
                   <div className={`h-full rounded-full ${SEVERITY_BAR[s]}`} style={{ width: `${((totals[s] ?? 0) / maxCount) * 100}%` }} />
                 </div>
                 <span className="w-10 text-right text-xs tabular-nums">{totals[s] ?? 0}</span>
