@@ -1,8 +1,10 @@
+import { UserPlus } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { listUsers } from '@/lib/data';
 import { createUser, setUserDisabled } from '@/lib/actions';
 import { MIN_PASSWORD_LENGTH } from '@/lib/password';
 import { formatDate } from '@/lib/ui';
+import { Field, FormCard, FormFooter } from '@/components/form-ui';
 import { ActionForm, SubmitButton } from '@/components/forms';
 
 const ROLES = {
@@ -39,26 +41,29 @@ export default async function UsersPage() {
           </tbody>
         </table>
       </section>
-      <section className="card p-5">
-        <h2 className="card-title mb-4">Add user</h2>
-        <ActionForm action={createUser} resetOnSuccess className="grid gap-3 sm:grid-cols-4 sm:items-end">
-          <div>
-            <label className="label" htmlFor="username">Username</label>
+      <FormCard icon={<UserPlus />} tone="pass" title="Add user" text="Give them the first password in person or over a secure channel.">
+        <ActionForm action={createUser} resetOnSuccess className="form-grid">
+          <Field id="username" label="Username" hint="3 to 32 letters, digits, dots, dashes or underscores.">
             <input id="username" name="username" className="input" required pattern="[a-zA-Z0-9._\-]{3,32}" autoComplete="off" />
-          </div>
-          <div>
-            <label className="label" htmlFor="password">Initial password</label>
+          </Field>
+          <Field id="password" label="Initial password" hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}>
             <input id="password" name="password" type="password" className="input" required minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" />
-          </div>
-          <div>
-            <label className="label" htmlFor="role">Role</label>
-            <select id="role" name="role" className="input" defaultValue="tester">
-              {Object.keys(ROLES).map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
-          </div>
-          <SubmitButton>Add</SubmitButton>
+          </Field>
+          <fieldset className="col-span-full min-w-0">
+            <legend className="label">Role</legend>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {Object.entries(ROLES).map(([role, text]) => (
+                <label key={role} className="choice">
+                  <input type="radio" name="role" value={role} defaultChecked={role === 'tester'} className="sr-only" />
+                  <span className="block text-sm font-medium capitalize">{role}</span>
+                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">{text}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <FormFooter><SubmitButton>Add user</SubmitButton></FormFooter>
         </ActionForm>
-      </section>
+      </FormCard>
     </div>
   );
 }

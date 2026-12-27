@@ -3,10 +3,11 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, FileCheck, Play } from 'lucide-react';
 import { hasRole, requireUser } from '@/lib/auth';
 import { getProject, listProjectScans, listScopes, scopeProblem, today } from '@/lib/data';
-import { decideScope, requestScope, setProjectStatus } from '@/lib/actions';
+import { decideScope, setProjectStatus } from '@/lib/actions';
 import { formatDate } from '@/lib/ui';
 import { SeverityBadge, StatusBadge } from '@/components/badges';
-import { ActionForm, SubmitButton } from '@/components/forms';
+import { ActionForm } from '@/components/forms';
+import { ScopeForm } from '@/components/scope-form';
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -17,6 +18,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const scans = listProjectScans(project.id);
   const isTester = hasRole(user, 'tester');
   const isAdmin = hasRole(user, 'admin');
+  const selfApproval = process.env.SECSCAN_ALLOW_SELF_APPROVAL === '1';
   const in90 = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
 
   return (
@@ -53,7 +55,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <h2 className="card-title">Authorized scopes</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             A scan can only target a host covered by an approved scope, inside its date window. Active (payload-sending) scans need a scope that allows them.
-            {process.env.SECSCAN_ALLOW_SELF_APPROVAL !== '1' && ' An admin other than the requester approves each scope.'}
+            {!selfApproval && ' An admin other than the requester approves each scope.'}
           </p>
         </div>
         {scopes.length ? (
@@ -115,49 +117,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <p className="px-5 pb-5 text-sm text-muted-foreground">No scopes yet.</p>
         )}
 
-        {isTester && project.status === 'active' && (
-          <div className="border-t border-border bg-secondary/20 p-5">
-            <h3 className="mb-3 text-sm font-semibold">Request a scope</h3>
-            <ActionForm action={requestScope} resetOnSuccess className="grid gap-3 md:grid-cols-6">
-              <input type="hidden" name="project_id" value={project.id} />
-              <div className="md:col-span-1">
-                <label className="label" htmlFor="kind">Type</label>
-                <select id="kind" name="kind" className="input">
-                  <option value="host">Host</option>
-                  <option value="wildcard">Wildcard (*.domain)</option>
-                  <option value="ip">IP address</option>
-                  <option value="cidr">IP range (CIDR)</option>
-                </select>
-              </div>
-              <div className="md:col-span-2">
-                <label className="label" htmlFor="value">Value</label>
-                <input id="value" name="value" className="input mono" required placeholder="app.example.com" />
-              </div>
-              <div>
-                <label className="label" htmlFor="valid_from">From</label>
-                <input id="valid_from" name="valid_from" type="date" className="input" defaultValue={today()} required />
-              </div>
-              <div>
-                <label className="label" htmlFor="valid_until">Until</label>
-                <input id="valid_until" name="valid_until" type="date" className="input" defaultValue={in90} required />
-              </div>
-              <div className="md:col-span-1">
-                <label className="label" htmlFor="consent_ref">Authorization reference</label>
-                <input id="consent_ref" name="consent_ref" className="input" required placeholder="Contract / letter no." maxLength={200} />
-              </div>
-              <div className="md:col-span-4">
-                <label className="label" htmlFor="notes">Notes (optional)</label>
-                <input id="notes" name="notes" className="input" maxLength={1000} placeholder="Rules of engagement, contacts, exclusions…" />
-              </div>
-              <label className="flex items-center gap-2 text-sm md:col-span-2 md:self-end md:pb-2">
-                <input type="checkbox" name="allow_active" className="h-4 w-4 accent-[hsl(var(--warning))]" />
-                Allow active testing (attack payloads)
-              </label>
-              <div className="md:col-span-6"><SubmitButton>Submit for approval</SubmitButton></div>
-            </ActionForm>
-          </div>
-        )}
       </section>
+
+      {isTester && project.status === 'active' && (
+        <ScopeForm projectId={project.id} from={today()} until={in90} selfApproval={selfApproval} />
+      )}
 
       <section className="card overflow-hidden">
         <h2 className="card-title p-5 pb-3">Scans</h2>

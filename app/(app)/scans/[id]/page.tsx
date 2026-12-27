@@ -109,19 +109,27 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
                       <div className="space-y-3 border-t border-border p-3 text-xs">
                         <p className="text-muted-foreground">{s.description} <span className="text-foreground">Tool: {s.tool}.</span></p>
                         {isTester && (
-                          <ActionForm action={recordManualResult} resetOnSuccess className="grid gap-2 sm:grid-cols-4">
+                          <ActionForm action={recordManualResult} resetOnSuccess className="grid gap-3 sm:grid-cols-4">
                             <input type="hidden" name="scan_id" value={scan.id} />
                             <input type="hidden" name="scenario_code" value={s.code} />
-                            <select name="status" className="input h-8 py-0 text-xs" aria-label="Outcome">
-                              <option value="finding">Vulnerable</option>
-                              <option value="pass">Not vulnerable</option>
-                            </select>
-                            <select name="severity" defaultValue={s.severity} className="input h-8 py-0 text-xs" aria-label="Severity">
-                              {SEVERITIES.map((sev) => <option key={sev} value={sev}>{sev}</option>)}
-                            </select>
-                            <input name="title" placeholder={s.title} className="input h-8 text-xs sm:col-span-2" maxLength={300} aria-label="Title" />
-                            <textarea name="evidence" rows={3} maxLength={10000} placeholder="Evidence: steps, requests, responses (required for a finding)" className="input text-xs sm:col-span-4" />
-                            <div className="sm:col-span-4"><SubmitButton className="btn-sm">Record result</SubmitButton></div>
+                            <label className="min-w-0"><span className="label">Outcome</span>
+                              <select name="status" className="input h-9 py-0 text-xs">
+                                <option value="finding">Vulnerable</option>
+                                <option value="pass">Not vulnerable</option>
+                              </select>
+                            </label>
+                            <label className="min-w-0"><span className="label">Severity</span>
+                              <select name="severity" defaultValue={s.severity} className="input h-9 py-0 text-xs capitalize">
+                                {SEVERITIES.map((sev) => <option key={sev} value={sev}>{sev}</option>)}
+                              </select>
+                            </label>
+                            <label className="min-w-0 sm:col-span-2"><span className="label">Title · optional</span>
+                              <input name="title" placeholder={s.title} className="input h-9 text-xs" maxLength={300} />
+                            </label>
+                            <label className="min-w-0 sm:col-span-4"><span className="label">Evidence (required for a finding)</span>
+                              <textarea name="evidence" rows={3} maxLength={10000} placeholder="Steps, requests, responses" className="input text-xs" />
+                            </label>
+                            <div className="flex justify-end sm:col-span-4"><SubmitButton className="btn-sm">Record result</SubmitButton></div>
                           </ActionForm>
                         )}
                       </div>

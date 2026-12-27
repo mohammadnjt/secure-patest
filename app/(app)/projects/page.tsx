@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import { FolderPlus } from 'lucide-react';
 import { hasRole, requireUser } from '@/lib/auth';
 import { listProjects } from '@/lib/data';
 import { createProject } from '@/lib/actions';
 import { formatDate } from '@/lib/ui';
 import { StatusBadge } from '@/components/badges';
+import { Field, FormCard, FormFooter } from '@/components/form-ui';
 import { ActionForm, SubmitButton } from '@/components/forms';
 
 export default async function ProjectsPage() {
@@ -13,20 +15,17 @@ export default async function ProjectsPage() {
     <div className="page">
 
       {hasRole(user, 'tester') && (
-        <section className="card p-5">
-          <h2 className="card-title mb-4">New project</h2>
-          <ActionForm action={createProject} className="grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
-            <div>
-              <label className="label" htmlFor="name">Client / engagement name</label>
+        <FormCard icon={<FolderPlus />} tone="blue" title="New project" text="One project per client or engagement. You add its scopes next.">
+          <ActionForm action={createProject} className="form-grid">
+            <Field id="name" label="Client or engagement name">
               <input id="name" name="name" className="input" maxLength={120} required placeholder="Example Corp, Q1 web assessment" />
-            </div>
-            <div>
-              <label className="label" htmlFor="description">Description (optional)</label>
-              <input id="description" name="description" className="input" maxLength={2000} />
-            </div>
-            <SubmitButton>Create</SubmitButton>
+            </Field>
+            <Field id="description" label="Description" optional>
+              <input id="description" name="description" className="input" maxLength={2000} placeholder="What the engagement covers" />
+            </Field>
+            <FormFooter><SubmitButton>Create project</SubmitButton></FormFooter>
           </ActionForm>
-        </section>
+        </FormCard>
       )}
 
       <section className="card overflow-hidden">

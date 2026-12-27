@@ -51,8 +51,40 @@
   .btn-outline { @apply btn border border-white/20 bg-white/10 hover:bg-white/20; }
   .btn-danger { @apply btn border border-error/40 text-error hover:bg-error/10; }
   .btn-sm { @apply px-2.5 py-1.5 text-xs; }
-  .input { @apply w-full rounded-xl border border-white/20 bg-black/25 px-3 py-2 text-sm placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring/60; }
-  .label { @apply mb-1.5 block text-xs font-medium text-muted-foreground; }
+  .input { @apply h-11 w-full rounded-xl border border-white/15 bg-black/25 px-3.5 py-2 text-sm transition-colors placeholder:text-muted-foreground/60 hover:border-white/30 focus:border-ring/70 focus:outline-none focus:ring-2 focus:ring-ring/40; }
+  textarea.input { @apply h-auto resize-y py-2.5 leading-6; }
+  select.input {
+    @apply cursor-pointer appearance-none pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5abbd' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+  .label { @apply mb-2 block text-xs font-medium text-foreground/80; }
+  .hint { @apply mt-1.5 text-xs leading-5 text-muted-foreground; }
+
+  .form-card { @apply overflow-hidden; }
+  .form-grid { @apply grid gap-x-5 gap-y-5 border-t border-white/10 px-5 pt-5 md:grid-cols-2 md:px-6; }
+  .form-footer { @apply col-span-full -mx-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-black/10 px-5 py-4 md:-mx-6 md:px-6; }
+  .form-message { @apply col-span-full mt-2 basis-full text-xs leading-5; }
+  .form-message.is-error { @apply text-error; }
+  .form-message.is-ok { @apply text-success; }
+  /* In a form card the message sits above the footer, in the reader's path to the button. */
+  .form-grid > .form-message { @apply mt-0 rounded-xl border px-3.5 py-2.5 text-sm; }
+  .form-grid > .form-message.is-error { @apply border-error/40 bg-error/10; }
+  .form-grid > .form-message.is-ok { @apply border-success/40 bg-success/10; }
+  .form-grid > .form-footer { order: 2; }
+  .form-grid > .form-message { order: 1; }
+
+  .switch-row { @apply flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-white/15 bg-black/15 px-4 py-3 transition-colors hover:border-white/30; }
+  .switch-row:has(:checked) { @apply border-warning/50 bg-warning/10; }
+  .switch { @apply relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-white/20 transition-colors checked:bg-warning; }
+  .switch::after { content: ''; @apply absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform; }
+  .switch:checked::after { transform: translateX(1.25rem); }
+
+  .choice { @apply cursor-pointer rounded-xl border border-white/15 bg-black/15 px-4 py-3 transition-colors hover:border-white/30; }
+  .choice:has(:checked) { @apply border-primary/70 bg-primary/10; }
+  .choice:has(:focus-visible) { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
   .badge { @apply inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide; }
   .table { @apply w-full text-sm; }
   .table th { @apply border-b border-white/10 px-4 py-2.5 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground; }
@@ -234,6 +266,8 @@
   .compose-start { position: absolute; bottom: 5rem; }
 }
 .segments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; border-radius: 9999px; background: rgb(6 8 20 / 0.35); padding: 0.25rem; }
+.segments-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 639px) { .segments-4 { grid-template-columns: 1fr 1fr; border-radius: 1.25rem; } }
 .segments label { cursor: pointer; border-radius: 9999px; padding: 0.5rem; text-align: center; font-size: 0.875rem; font-weight: 500; color: hsl(var(--muted-foreground)); transition: background-color 0.3s, color 0.3s; }
 .segments label:hover { color: hsl(var(--foreground)); }
 .segments label:has(:checked) { background: rgb(255 255 255 / 0.16); color: hsl(var(--foreground)); }

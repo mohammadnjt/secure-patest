@@ -45,8 +45,8 @@ export function ActionForm({
       }}
     >
       <Pending.Provider value={pending}>{children}</Pending.Provider>
-      {state?.error && <p className="col-span-full mt-2 basis-full text-xs text-error" role="alert">{state.error}</p>}
-      {state?.ok && <p className="col-span-full mt-2 basis-full text-xs text-success" role="status">{state.ok}</p>}
+      {state?.error && <p className="form-message is-error" role="alert">{state.error}</p>}
+      {state?.ok && <p className="form-message is-ok" role="status">{state.ok}</p>}
     </form>
   );
 }
